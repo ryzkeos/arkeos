@@ -1,12 +1,13 @@
 {
   "name": "arkeos-web",
-  "version": "1.45.0",
+  "version": "1.46.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/copy_ffmpeg_core.mjs"
   },
   "dependencies": {

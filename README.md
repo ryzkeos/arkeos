@@ -12,6 +12,20 @@ Projects, Services and Page Text are stored in a database, so updates don't need
 
 Pages: Home, Projects, Services, About, Contact and Privacy.
 
+## Installation
+
+1. Install Node.js 22 and run `npm install`.
+2. Copy `.env.example` to `.env.local` and fill in the values.
+3. Run `db/schema.sql` in your database once, and again after each update that mentions it.
+4. Start with `npm run dev`, or `npm run build` then `npm start`.
+
+## Usage
+
+- Open `/admin` and sign in with the owner account to manage Inquiries, Projects, Services, Testimonials, page text, fonts and analytics.
+- Share `/feedback` with clients. Their reviews wait in Admin, Testimonials until you approve them.
+- Email alerts are optional. Set the `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL` and `NOTIFY_TO_EMAIL` values in `.env.local` to turn them on.
+- `npm run typecheck` checks the types. The same check and a build run on every push through GitHub Actions.
+
 ## Credits
 
 - Author: John Ruenz (ryzkeos)
@@ -382,3 +396,9 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 
 - Added an FAQ section to the Services page with a keyboard friendly accordion (FaqSection.tsx, faq.css).
 - Questions, answers and the section text are editable under Website Info, Services. Five default questions are included and any saved text takes priority.
+
+### v1.46 (2026-12-19) Checks Workflow And Install Guide
+
+- Added a GitHub Actions workflow (.github/workflows/checks.yml) that runs the type check and a production build on every push and pull request to develop and main.
+- Added the typecheck script to package.json.
+- README now has Installation and Usage sections.
