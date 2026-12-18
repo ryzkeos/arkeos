@@ -16,6 +16,14 @@ export const services: ServicesCopy = {
     { title: "Execution", desc: "We Build In Small Steps And Show Progress Often, So There Are No Surprises." },
     { title: "Delivery", desc: "We Launch, Hand Over Everything And Stay Available For Support." },
   ],
+  faq: { label: "Questions", lines: ["GOOD", "TO KNOW."], intro: "Straight answers to the questions clients ask most before they start a project.", cta: { label: "Ask Us Anything", href: "/contact" } },
+  faq_items: [
+    { question: "How does a project start?", answer: "You send the brief on the contact page. We reply, ask our questions and agree on a plan with fixed milestones before any work begins." },
+    { question: "What do I get at the end?", answer: "Clean code, clear notes and every file we made, so your project never depends on us." },
+    { question: "Do you support the project after launch?", answer: "Yes, if you want us to. We stay available for support, and you are never locked in." },
+    { question: "How do you handle my data?", answer: "We collect only what is needed and keep it safe. Privacy comes first in everything we build." },
+    { question: "What does a project cost?", answer: "Every project is priced to its scope. Share your budget range on the contact form and we will say plainly what is possible and how long it takes." },
+  ],
   services: [],
   empty_text: "No Services Listed Yet.",
 };

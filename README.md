@@ -377,3 +377,8 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Optional thank you email to the visitor when NOTIFY_AUTOREPLY is on.
 - Inquiries now have the statuses unread, read, replied, won and lost, plus a private notes field (db/schema.sql). Opening an unread inquiry marks it read.
 - Admin inquiry detail has a lead status picker and a notes box. The list has a filter for every status. Run db/schema.sql again to apply the changes.
+
+### v1.45 (2026-12-19) Services FAQ
+
+- Added an FAQ section to the Services page with a keyboard friendly accordion (FaqSection.tsx, faq.css).
+- Questions, answers and the section text are editable under Website Info, Services. Five default questions are included and any saved text takes priority.

@@ -4,6 +4,7 @@ import { useCopy } from "@/lib/use_copy";
 import { useServices } from "@/lib/useContent";
 import { useArkeosAnimations } from "@/hooks/useArkeosAnimations";
 import CtaSection from "./CtaSection";
+import FaqSection from "./FaqSection";
 import HeroLayout from "./hero/HeroLayout";
 import ProcessFlow from "./ProcessFlow";
 import SectionHeader from "./SectionHeader";
@@ -40,6 +41,8 @@ export default function ServicesView() {
           <ProcessFlow steps={process} />
         </section>
       ) : null}
+
+      <FaqSection copy={copy.faq} items={copy.faq_items} />
 
       <CtaSection />
     </main>

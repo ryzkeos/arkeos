@@ -56,6 +56,8 @@ export type ServicesCopy = {
   capabilities: SectionCopy;
   process: SectionCopy;
   process_steps: ProcessStep[];
+  faq: SectionCopy;
+  faq_items: { question: string; answer: string }[];
   services: Service[];
   empty_text: string;
 };

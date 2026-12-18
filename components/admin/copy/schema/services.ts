@@ -26,5 +26,19 @@ export const services_schema: CopyField[] = [
       { path: "desc", label: "Step text", type: "textarea", max: 300 },
     ],
   },
+  { path: "faq.label", label: "FAQ label", type: "text", max: 60 },
+  { path: "faq.lines", label: "FAQ title lines (separate lines with |)", type: "lines", max: 200 },
+  { path: "faq.intro", label: "FAQ intro text", type: "textarea", max: 500 },
+  { path: "faq.cta.label", label: "FAQ button label (empty hides the button)", type: "text", max: 40 },
+  { path: "faq.cta.href", label: "FAQ button link", type: "text", max: 300 },
+  {
+    path: "faq_items",
+    label: "FAQ questions",
+    type: "list",
+    item_fields: [
+      { path: "question", label: "Question", type: "text", max: 140 },
+      { path: "answer", label: "Answer", type: "textarea", max: 600 },
+    ],
+  },
   { path: "empty_text", label: "Text when no services exist", type: "text", max: 120 },
 ];
