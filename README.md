@@ -355,3 +355,10 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 
 - Removed the browser hover tooltip that showed the full description on project and service cards and rows (Home, Projects and Services pages). The description text on the cards is unchanged.
 - All page hero headers now have three lines: About (ABOUT / THE / STUDIO.), Contact (LET'S / START / TALKING.) and Services (OUR / CORE / SERVICES.) for better visuals.
+
+### v1.42 (2026-12-19) Testimonials And Ratings
+
+- Added a testimonials table (db/schema.sql) with name, role, company, review, 1 to 5 rating, project, status and featured flag. Only approved reviews are public.
+- Home page shows a Testimonials section with the average rating, review count and review cards. It stays hidden until there is an approved review.
+- Admin has a Testimonials panel to add, edit, approve, hide, feature and delete reviews, with a star rating picker and status filters.
+- Section text is editable under Website Info, Home. Run db/schema.sql once to create the table.

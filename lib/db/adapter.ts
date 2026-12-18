@@ -1,4 +1,4 @@
-import type { Inquiry, Project, Service, Session, SiteSettings } from "@/lib/types";
+import type { Inquiry, Project, Service, Session, SiteSettings, Testimonial } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_DATA_API_URL ?? "";
 const API_KEY = process.env.NEXT_PUBLIC_DATA_API_KEY ?? "";
@@ -286,3 +286,7 @@ export const dbGetServices = () => dbGet<Service[]>("services", "select=*&order=
 export const dbSaveService = (id: string | null, payload: Partial<Service>) => save_row("services", id, payload);
 export const dbDeleteService = (id: string) => dbDelete("services", `id=eq.${id}`);
 
+
+export const dbGetTestimonials = () => dbGet<Testimonial[]>("testimonials", "select=*&order=created_at.desc");
+export const dbSaveTestimonial = (id: string | null, payload: Partial<Testimonial>) => save_row("testimonials", id, payload);
+export const dbDeleteTestimonial = (id: string) => dbDelete("testimonials", `id=eq.${id}`);

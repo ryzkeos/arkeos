@@ -23,5 +23,6 @@ export const home_schema: CopyField[] = [
   { path: "what_count", label: "Cards in What we do (first services shown)", type: "text", max: 2 },
   ...section_fields("work", "Selected work", true),
   { path: "work_count", label: "Projects shown on home", type: "text", max: 2 },
+  ...section_fields("testimonials", "Testimonials", true),
   ...section_fields("why", "Why us. Label can use {name}", true),
 ];

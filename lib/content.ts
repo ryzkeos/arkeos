@@ -8,6 +8,7 @@ import type {
   SiteSettings,
   StatItem,
   TeamMember,
+  Testimonial,
   ValueItem,
 } from "./types";
 
@@ -66,6 +67,28 @@ function toService(v: unknown): Service | null {
   };
 }
 
+function toTestimonial(v: unknown): Testimonial | null {
+  if (!isObj(v)) return null;
+  const name = str(v.name);
+  const quote = str(v.quote);
+  if (!name || !quote) return null;
+  const rating = typeof v.rating === "number" ? Math.round(v.rating) : 5;
+  const status = v.status === "pending" || v.status === "hidden" ? v.status : "approved";
+  return {
+    id: typeof v.id === "string" || typeof v.id === "number" ? String(v.id) : name,
+    name,
+    role: str(v.role),
+    company: str(v.company),
+    quote,
+    rating: Math.min(5, Math.max(1, rating)),
+    project: strOrNull(v.project),
+    status,
+    featured: v.featured === true,
+    sort_order: typeof v.sort_order === "number" ? v.sort_order : undefined,
+    created_at: strOrNull(v.created_at),
+  };
+}
+
 function collect<T>(rows: unknown, convert: (v: unknown) => T | null): T[] {
   if (!Array.isArray(rows)) return [];
   const out: T[] = [];
@@ -90,6 +113,18 @@ export function parse_services(raw: unknown): Service[] | null {
   return Array.isArray(raw) ? collect(raw, toService).filter((s) => s.visible) : null;
 }
 
+export function parse_testimonials(raw: unknown): Testimonial[] | null {
+  return Array.isArray(raw) ? collect(raw, toTestimonial).filter((t) => t.status === "approved") : null;
+}
+
+export const fallback_testimonials = (): Testimonial[] => [];
+
+export function testimonial_summary(items: Testimonial[]): { count: number; average: number } {
+  if (items.length === 0) return { count: 0, average: 0 };
+  const total = items.reduce((sum, t) => sum + t.rating, 0);
+  return { count: items.length, average: Math.round((total / items.length) * 10) / 10 };
+}
+
 export function parse_settings(raw: unknown): SiteSettings | null {
   if (!isObj(raw)) return null;
   const out: Record<string, string> = {};
@@ -111,6 +146,11 @@ export async function fetch_services(): Promise<Service[]> {
   const rows = await dbGet<unknown>("services", "select=*&visible=eq.true&order=sort_order.asc");
   const items = parse_services(rows) ?? [];
   return items.length > 0 ? items : fallback_services();
+}
+
+export async function fetch_testimonials(): Promise<Testimonial[]> {
+  const rows = await dbGet<unknown>("testimonials", "select=*&status=eq.approved&order=featured.desc,sort_order.asc,created_at.desc");
+  return parse_testimonials(rows) ?? [];
 }
 
 export async function loadProjects(): Promise<Project[]> {

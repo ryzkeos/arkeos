@@ -11,17 +11,18 @@ import { use_touch_reorder } from "./use_touch_reorder";
 import { backfill_posters, collect_video_urls } from "./poster_backfill";
 import { delete_media, media_commit, media_discard } from "./media_tx";
 import WebsiteInfoPanel from "./WebsiteInfoPanel";
+import TestimonialsPanel from "./TestimonialsPanel";
 import CopyEditor from "./copy/CopyEditor";
 import { SETTINGS_COPY_ITEMS } from "./copy/schema/settings";
 import { ColorField, IconBtn, MediaField, PanelHead, SlideText, ToggleField, isHttpUrl, media_slot, msg, slug, upload_media, type PanelProps } from "./shared";
 
-type Section = "inquiries" | "projects" | "services" | "settings" | "website_info" | "fonts" | "analytics";
+type Section = "inquiries" | "projects" | "services" | "testimonials" | "settings" | "website_info" | "fonts" | "analytics";
 
 const FEATURED_LIMIT = 5;
 const splitTags = (s: string) => s.split(",").map((t) => t.trim()).filter(Boolean);
 
 const NAV_GROUPS: { label: string; items: [Section, string][] }[] = [
-  { label: "Content", items: [["inquiries", "Inquiries"], ["projects", "Projects"], ["services", "Services"]] },
+  { label: "Content", items: [["inquiries", "Inquiries"], ["projects", "Projects"], ["services", "Services"], ["testimonials", "Testimonials"]] },
   { label: "Studio", items: [["settings", "Site Settings"], ["website_info", "Website Info"], ["fonts", "Font Settings"], ["analytics", "Analytics"]] },
 ];
 
@@ -175,6 +176,7 @@ export default function AdminApp() {
             {section === "inquiries" && <Inquiries toast={showToast} ask={ask} onUnread={setUnread} />}
             {section === "projects" && <Projects toast={showToast} ask={ask} />}
             {section === "services" && <Services toast={showToast} ask={ask} />}
+            {section === "testimonials" && <TestimonialsPanel toast={showToast} ask={ask} />}
             {section === "settings" && <Settings toast={showToast} />}
             {section === "website_info" && <WebsiteInfoPanel toast={showToast} />}
             {section === "fonts" && <Fonts toast={showToast} />}

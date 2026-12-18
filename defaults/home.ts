@@ -23,5 +23,11 @@ export const home: HomeCopy = {
     cta: { label: "View All Projects", href: "/projects" },
   },
   work_count: 5,
+  testimonials: {
+    label: "Client Words",
+    lines: ["WHAT", "CLIENTS SAY."],
+    intro: "Honest feedback from the people we have built for. Every review comes from a real client project.",
+    cta: { label: "Start a Project", href: "/contact" },
+  },
   why: { label: "Why {name}", lines: ["BUILT", "DIFFERENT."], intro: "Our studio is small by choice. You work with the people who build your project, and every detail gets the same care from the first call to launch.", cta: null },
 };

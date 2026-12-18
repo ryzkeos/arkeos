@@ -25,6 +25,22 @@ export type Service = {
   sort_order?: number;
 };
 
+export type TestimonialStatus = "pending" | "approved" | "hidden";
+
+export type Testimonial = {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  quote: string;
+  rating: number;
+  project: string | null;
+  status: TestimonialStatus;
+  featured: boolean;
+  sort_order?: number;
+  created_at?: string | null;
+};
+
 export type Inquiry = {
   id: string;
   name: string | null;

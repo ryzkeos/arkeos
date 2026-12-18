@@ -38,6 +38,7 @@ export type HomeCopy = {
   what_count: number;
   work: SectionCopy;
   work_count: number;
+  testimonials: SectionCopy;
   why: SectionCopy;
 };
 

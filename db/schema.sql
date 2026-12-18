@@ -141,4 +141,40 @@ alter table services add column if not exists cinema_url text;
 
 alter table projects add column if not exists featured boolean not null default false;
 
+create table if not exists testimonials (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  role text not null default '',
+  company text not null default '',
+  quote text not null,
+  rating smallint not null default 5,
+  project text,
+  status text not null default 'approved',
+  featured boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table testimonials enable row level security;
+
+alter table testimonials drop constraint if exists testimonials_rating_range;
+alter table testimonials add constraint testimonials_rating_range check (rating between 1 and 5);
+alter table testimonials drop constraint if exists testimonials_status_valid;
+alter table testimonials add constraint testimonials_status_valid check (status in ('pending','approved','hidden'));
+alter table testimonials drop constraint if exists testimonials_name_len;
+alter table testimonials add constraint testimonials_name_len check (char_length(name) between 1 and 100);
+alter table testimonials drop constraint if exists testimonials_role_len;
+alter table testimonials add constraint testimonials_role_len check (char_length(role) <= 100);
+alter table testimonials drop constraint if exists testimonials_company_len;
+alter table testimonials add constraint testimonials_company_len check (char_length(company) <= 100);
+alter table testimonials drop constraint if exists testimonials_quote_len;
+alter table testimonials add constraint testimonials_quote_len check (char_length(quote) between 1 and 1000);
+alter table testimonials drop constraint if exists testimonials_project_len;
+alter table testimonials add constraint testimonials_project_len check (project is null or char_length(project) <= 100);
+
+drop policy if exists testimonials_anon_select on testimonials;
+create policy testimonials_anon_select on testimonials for select to anon, authenticated using (status = 'approved');
+drop policy if exists testimonials_auth_all on testimonials;
+create policy testimonials_auth_all on testimonials for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 notify pgrst, 'reload schema';

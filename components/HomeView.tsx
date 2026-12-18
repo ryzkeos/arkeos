@@ -2,7 +2,7 @@
 import "@/styles/home.css";
 import { type HeroCopy, type SectionCopy } from "@/defaults";
 import { fill_vars } from "@/lib/copy";
-import { useProjects, useServices } from "@/lib/useContent";
+import { useProjects, useServices, useTestimonials } from "@/lib/useContent";
 import { useCopy, useCopyVars } from "@/lib/use_copy";
 import { useArkeosAnimations } from "@/hooks/useArkeosAnimations";
 import { use_stats } from "@/hooks/use_stats";
@@ -13,6 +13,7 @@ import ServiceCard from "./ServiceCard";
 import CtaSection from "./CtaSection";
 import ProjectGrid from "./ProjectGrid";
 import SectionHeader from "./SectionHeader";
+import TestimonialsSection from "./TestimonialsSection";
 
 const MAX_CARDS = 24;
 const HOME_PROJECTS_MAX = 5;
@@ -29,6 +30,7 @@ export default function HomeView() {
   const settingsLoaded = useSiteSettingsLoaded();
   const allProjects = useProjects();
   const allServices = useServices();
+  const allTestimonials = useTestimonials();
   const introDone = useIntroDone();
   const copy = useCopy("home");
   const { brand } = useCopy("shared");
@@ -39,7 +41,7 @@ export default function HomeView() {
     ? [...allProjects.filter((p) => p.featured), ...allProjects.filter((p) => !p.featured)].slice(0, work_n)
     : [];
   const services = allServices ? allServices.slice(0, clamp_count(copy.what_count)) : [];
-  const contentReady = settingsLoaded && allProjects !== null && allServices !== null;
+  const contentReady = settingsLoaded && allProjects !== null && allServices !== null && allTestimonials !== null;
 
   useArkeosAnimations({ ready: introDone && contentReady });
 
@@ -75,6 +77,8 @@ export default function HomeView() {
           </div>
         </section>
       )}
+
+      {contentReady && allTestimonials && <TestimonialsSection items={allTestimonials} copy={section(copy.testimonials)} />}
 
       {contentReady && stats.length > 0 && (
         <section id="why" className="section" aria-label={why.label}>

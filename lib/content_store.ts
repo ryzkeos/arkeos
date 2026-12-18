@@ -3,13 +3,16 @@ import { cache_read, cache_write } from "./cache";
 import {
   fallback_projects,
   fallback_services,
+  fallback_testimonials,
   fetch_projects,
   fetch_services,
+  fetch_testimonials,
   parse_projects,
   parse_services,
+  parse_testimonials,
   parse_settings,
 } from "./content";
-import type { Project, Service, SiteSettings } from "./types";
+import type { Project, Service, SiteSettings, Testimonial } from "./types";
 
 export type StoreState<T> = { data: T | null; ready: boolean };
 
@@ -119,10 +122,18 @@ export const services_store = create_store<Service[]>({
   fallback: fallback_services,
 });
 
+export const testimonials_store = create_store<Testimonial[]>({
+  key: "testimonials",
+  load: fetch_testimonials,
+  parse: parse_testimonials,
+  fallback: fallback_testimonials,
+});
+
 export function warm_content(): void {
   void settings_store.refresh();
   void projects_store.refresh();
   void services_store.refresh();
+  void testimonials_store.refresh();
 }
 
 if (typeof window !== "undefined") warm_content();
