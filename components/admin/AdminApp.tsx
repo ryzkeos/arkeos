@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as db from "@/lib/db";
 import { NAV } from "@/lib/data";
 import { DEFAULTS } from "@/defaults";
-import type { Inquiry, Project, Service, SiteSettings } from "@/lib/types";
+import type { Inquiry, InquiryStatus, Project, Service, SiteSettings } from "@/lib/types";
 import { applyAccent } from "@/components/SiteSettings";
 import { SOCIAL_LINKS } from "@/lib/socials";
 import LogoMark from "@/components/LogoMark";
@@ -12,6 +12,7 @@ import { backfill_posters, collect_video_urls } from "./poster_backfill";
 import { delete_media, media_commit, media_discard } from "./media_tx";
 import WebsiteInfoPanel from "./WebsiteInfoPanel";
 import TestimonialsPanel from "./TestimonialsPanel";
+import InquiryTriage, { INQUIRY_STATUSES } from "./InquiryTriage";
 import CopyEditor from "./copy/CopyEditor";
 import { SETTINGS_COPY_ITEMS } from "./copy/schema/settings";
 import { ColorField, IconBtn, MediaField, PanelHead, SlideText, ToggleField, isHttpUrl, media_slot, msg, slug, upload_media, type PanelProps } from "./shared";
@@ -250,7 +251,7 @@ function Login({ onDone }: { onDone: () => void }) {
 }
 
 function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number) => void }) {
-  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
+  const [filter, setFilter] = useState<"all" | InquiryStatus>("all");
   const [items, setItems] = useState<Inquiry[] | null>(null);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -273,6 +274,11 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
     ask("Delete this inquiry? This cannot be undone.", () =>
       db.dbDeleteInquiry(id).then(() => { setOpenId(null); load(); }).catch(() => toast("Failed to delete.", true)));
 
+  const view = (i: Inquiry) => {
+    setOpenId(i.id);
+    if (i.status === "unread") mark(i.id);
+  };
+
   const selected = openId && items ? items.find((i) => i.id === openId) ?? null : null;
   const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
 
@@ -288,9 +294,6 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
         <div className="inquiry-bar">
           <button className="admin-btn" onClick={() => setOpenId(null)} aria-label="Back to inquiries">Back</button>
           <div className="admin-actions">
-            {selected.status === "unread" && (
-              <button className="admin-btn admin-btn--accent" onClick={() => mark(selected.id)} aria-label="Mark as read">Mark Read</button>
-            )}
             <button className="admin-btn admin-btn--danger" onClick={() => del(selected.id)} aria-label="Delete inquiry">Delete</button>
           </div>
         </div>
@@ -315,6 +318,7 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
             <div className="inquiry-detail__message">{selected.message?.trim() || "No message provided."}</div>
           </section>
         </article>
+        <InquiryTriage key={selected.id} inquiry={selected} toast={toast} on_change={load} />
       </div>
     );
   }
@@ -323,7 +327,7 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
     <div className="admin-panel" id="panel-inquiries" style={{ display: "block" }}>
       <PanelHead title="INQUIRIES" sub="All client inquiries submitted via the contact form." error={error} />
       <div className="admin-filters" role="group" aria-label="Filter inquiries">
-        {(["all", "unread", "read"] as const).map((f) => (
+        {(["all", ...INQUIRY_STATUSES] as const).map((f) => (
           <button key={f} className={`filter-btn${filter === f ? " active" : ""}`} onClick={() => setFilter(f)} aria-label={`Show ${f} inquiries`}>
             {f[0].toUpperCase() + f.slice(1)}
           </button>
@@ -351,7 +355,7 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
                   <td className="cell-center"><span className={`status-badge status-${i.status || "unread"}`}>{i.status || "unread"}</span></td>
                   <td className="cell-center">
                     <div className="admin-actions admin-actions--center">
-                      <IconBtn icon="view" label={`View inquiry from ${i.name || "unknown sender"}`} onClick={() => setOpenId(i.id)} />
+                      <IconBtn icon="view" label={`View inquiry from ${i.name || "unknown sender"}`} onClick={() => view(i)} />
                       <IconBtn icon="mail_open" label="Mark as read" onClick={() => mark(i.id)} />
                       <IconBtn icon="trash" label="Delete inquiry" danger onClick={() => del(i.id)} />
                     </div>

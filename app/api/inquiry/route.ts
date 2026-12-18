@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { dbInsert } from "@/lib/db";
+import { notify_inquiry } from "@/lib/notify";
 import { is_limited } from "@/lib/rate_limit";
+import { SITE_NAME } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +63,8 @@ export async function POST(req: Request) {
   } catch {
     return fail("Could not send your message. Please try again later.", 502);
   }
+
+  after(() => notify_inquiry({ name, email, project_type, budget, timeline, message }, SITE_NAME).catch(() => {}));
 
   return NextResponse.json({ ok: true });
 }

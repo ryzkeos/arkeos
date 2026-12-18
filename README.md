@@ -370,3 +370,10 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - db/schema.sql adds a strict insert rule for pending reviews and allows feedback.html in page view tracking.
 - Admin Testimonials panel has a Copy Feedback Link button, a pending count badge in the menu and an Approve action.
 - The Feedback page text is editable under Website Info, Feedback. Run db/schema.sql again to apply the new rules.
+
+### v1.44 (2026-12-19) Inquiry Alerts And Lead Tracking
+
+- New inquiries and new reviews can email the owner through Resend (lib/notify.ts). Set RESEND_API_KEY, NOTIFY_FROM_EMAIL and NOTIFY_TO_EMAIL in .env. With none set, nothing is sent. The reply-to is the visitor, so replying goes straight to them.
+- Optional thank you email to the visitor when NOTIFY_AUTOREPLY is on.
+- Inquiries now have the statuses unread, read, replied, won and lost, plus a private notes field (db/schema.sql). Opening an unread inquiry marks it read.
+- Admin inquiry detail has a lead status picker and a notes box. The list has a filter for every status. Run db/schema.sql again to apply the changes.

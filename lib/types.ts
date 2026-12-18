@@ -41,6 +41,8 @@ export type Testimonial = {
   created_at?: string | null;
 };
 
+export type InquiryStatus = "unread" | "read" | "replied" | "won" | "lost";
+
 export type Inquiry = {
   id: string;
   name: string | null;
@@ -49,7 +51,8 @@ export type Inquiry = {
   budget: string | null;
   timeline: string | null;
   message?: string | null;
-  status: "unread" | "read";
+  notes?: string | null;
+  status: InquiryStatus;
   created_at: string | null;
 };
 

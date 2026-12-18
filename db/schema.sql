@@ -47,6 +47,7 @@ create table if not exists analytics (
 
 alter table projects add column if not exists url text;
 alter table services add column if not exists price text;
+alter table inquiries add column if not exists notes text;
 
 alter table site_settings enable row level security;
 alter table projects enable row level security;
@@ -87,6 +88,7 @@ create policy inquiries_anon_insert on inquiries for insert to anon with check (
   and char_length(budget) between 1 and 100
   and char_length(timeline) between 1 and 100
   and char_length(message) between 1 and 5000
+  and notes is null
 );
 drop policy if exists inquiries_auth_select on inquiries;
 create policy inquiries_auth_select on inquiries for select to authenticated using (public.is_admin());
@@ -110,8 +112,10 @@ alter table inquiries drop constraint if exists inquiries_email_len;
 alter table inquiries add constraint inquiries_email_len check (char_length(email) <= 254) not valid;
 alter table inquiries drop constraint if exists inquiries_message_len;
 alter table inquiries add constraint inquiries_message_len check (char_length(message) <= 5000) not valid;
+alter table inquiries drop constraint if exists inquiries_notes_len;
+alter table inquiries add constraint inquiries_notes_len check (notes is null or char_length(notes) <= 2000) not valid;
 alter table inquiries drop constraint if exists inquiries_status_valid;
-alter table inquiries add constraint inquiries_status_valid check (status in ('unread','read')) not valid;
+alter table inquiries add constraint inquiries_status_valid check (status in ('unread','read','replied','won','lost')) not valid;
 alter table inquiries drop constraint if exists inquiries_project_type_len;
 alter table inquiries add constraint inquiries_project_type_len check (char_length(project_type) <= 100) not valid;
 alter table inquiries drop constraint if exists inquiries_budget_len;

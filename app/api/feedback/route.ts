@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { dbInsert } from "@/lib/db";
+import { notify_review } from "@/lib/notify";
 import { is_limited } from "@/lib/rate_limit";
 
 export const runtime = "nodejs";
@@ -66,6 +67,8 @@ export async function POST(req: Request) {
   } catch {
     return fail("Could not send your review. Please try again later.", 502);
   }
+
+  after(() => notify_review({ name, rating, quote }));
 
   return NextResponse.json({ ok: true });
 }
