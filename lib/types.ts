@@ -114,6 +114,7 @@ export type SiteSettings = Partial<{
   copy_services: string;
   copy_about: string;
   copy_contact: string;
+  copy_feedback: string;
   copy_privacy: string;
   copy_not_found: string;
 }>;

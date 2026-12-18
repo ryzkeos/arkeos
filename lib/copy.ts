@@ -8,6 +8,7 @@ export const COPY_SETTING_KEY: Record<PageKey, keyof SiteSettings> = {
   services: "copy_services",
   about: "copy_about",
   contact: "copy_contact",
+  feedback: "copy_feedback",
   privacy: "copy_privacy",
   not_found: "copy_not_found",
 };

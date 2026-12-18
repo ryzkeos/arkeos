@@ -97,7 +97,7 @@ create policy inquiries_auth_delete on inquiries for delete to authenticated usi
 
 drop policy if exists analytics_anon_insert on analytics;
 create policy analytics_anon_insert on analytics for insert to anon with check (
-  page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'privacy.html')
+  page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'feedback.html', 'privacy.html')
   and created_at between now() - interval '1 day' and now() + interval '1 day'
 );
 drop policy if exists analytics_auth_select on analytics;
@@ -123,7 +123,7 @@ alter table inquiries add constraint inquiries_email_format check (email ~ '^[^\
 alter table analytics drop constraint if exists analytics_page_len;
 alter table analytics add constraint analytics_page_len check (char_length(page) <= 100) not valid;
 alter table analytics drop constraint if exists analytics_page_valid;
-alter table analytics add constraint analytics_page_valid check (page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'privacy.html')) not valid;
+alter table analytics add constraint analytics_page_valid check (page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'feedback.html', 'privacy.html')) not valid;
 
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do update set public = true;
 
@@ -176,5 +176,18 @@ drop policy if exists testimonials_anon_select on testimonials;
 create policy testimonials_anon_select on testimonials for select to anon, authenticated using (status = 'approved');
 drop policy if exists testimonials_auth_all on testimonials;
 create policy testimonials_auth_all on testimonials for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists testimonials_anon_insert on testimonials;
+create policy testimonials_anon_insert on testimonials for insert to anon with check (
+  status = 'pending'
+  and featured = false
+  and sort_order = 0
+  and rating between 1 and 5
+  and char_length(name) between 1 and 100
+  and char_length(role) <= 100
+  and char_length(company) <= 100
+  and char_length(quote) between 1 and 1000
+  and (project is null or char_length(project) <= 100)
+);
 
 notify pgrst, 'reload schema';

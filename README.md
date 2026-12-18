@@ -362,3 +362,11 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Home page shows a Testimonials section with the average rating, review count and review cards. It stays hidden until there is an approved review.
 - Admin has a Testimonials panel to add, edit, approve, hide, feature and delete reviews, with a star rating picker and status filters.
 - Section text is editable under Website Info, Home. Run db/schema.sql once to create the table.
+
+### v1.43 (2026-12-19) Client Feedback Form
+
+- Added an unlisted /feedback page where clients rate a project from 1 to 5 stars and write a review. It is not in the menu or sitemap and is marked noindex.
+- app/api/feedback/route.ts validates every field, adds a honeypot and a rate limit, and saves the review as pending. Pending reviews are never public.
+- db/schema.sql adds a strict insert rule for pending reviews and allows feedback.html in page view tracking.
+- Admin Testimonials panel has a Copy Feedback Link button, a pending count badge in the menu and an Approve action.
+- The Feedback page text is editable under Website Info, Feedback. Run db/schema.sql again to apply the new rules.

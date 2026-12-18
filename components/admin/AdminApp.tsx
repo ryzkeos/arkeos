@@ -31,6 +31,7 @@ export default function AdminApp() {
   const [booted, setBooted] = useState(false);
   const [section, setSection] = useState<Section>("inquiries");
   const [unread, setUnread] = useState(0);
+  const [pending, setPending] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; err: boolean } | null>(null);
   const [confirmState, setConfirmState] = useState<{ text: string; onYes: () => void } | null>(null);
@@ -70,6 +71,10 @@ export default function AdminApp() {
     return () => window.removeEventListener(db.UNAUTHORIZED_EVENT, on_unauthorized);
   }, [showToast]);
 
+  useEffect(() => {
+    if (authed) db.dbCount("testimonials", "status=eq.pending").then(setPending).catch(() => {});
+  }, [authed]);
+
   const ask = useCallback((text: string, onYes: () => void) => setConfirmState({ text, onYes }), []);
 
   const logout = async () => {
@@ -103,6 +108,11 @@ export default function AdminApp() {
                 {id === "inquiries" && (
                   <span className="sidebar-badge" aria-label="Unread count" style={{ display: unread > 0 ? "inline-flex" : "none" }}>
                     {unread > 0 ? unread : ""}
+                  </span>
+                )}
+                {id === "testimonials" && (
+                  <span className="sidebar-badge" aria-label="Pending reviews" style={{ display: pending > 0 ? "inline-flex" : "none" }}>
+                    {pending > 0 ? pending : ""}
                   </span>
                 )}
               </button>
@@ -176,7 +186,7 @@ export default function AdminApp() {
             {section === "inquiries" && <Inquiries toast={showToast} ask={ask} onUnread={setUnread} />}
             {section === "projects" && <Projects toast={showToast} ask={ask} />}
             {section === "services" && <Services toast={showToast} ask={ask} />}
-            {section === "testimonials" && <TestimonialsPanel toast={showToast} ask={ask} />}
+            {section === "testimonials" && <TestimonialsPanel toast={showToast} ask={ask} onPending={setPending} />}
             {section === "settings" && <Settings toast={showToast} />}
             {section === "website_info" && <WebsiteInfoPanel toast={showToast} />}
             {section === "fonts" && <Fonts toast={showToast} />}

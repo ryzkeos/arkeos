@@ -106,6 +106,16 @@ export default function TestimonialsPanel({ toast, ask, onPending }: PanelProps 
     ask("Delete this testimonial? This cannot be undone.", () =>
       db.dbDeleteTestimonial(id).then(() => { load(); toast("Testimonial deleted."); }).catch(() => toast("Failed to delete.", true)));
 
+  const copy_link = async () => {
+    const link = `${window.location.origin}/feedback`;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast("Feedback link copied.");
+    } catch {
+      toast(`Copy this link: ${link}`);
+    }
+  };
+
   const shown = list === null ? null : filter === "all" ? list : list.filter((t) => t.status === filter);
   const rated = list ? list.filter((t) => t.status === "approved") : [];
   const average = rated.length ? (rated.reduce((s, t) => s + t.rating, 0) / rated.length).toFixed(1) : "0.0";
@@ -115,6 +125,7 @@ export default function TestimonialsPanel({ toast, ask, onPending }: PanelProps 
       <PanelHead title="TESTIMONIALS" sub={`Client reviews shown on the Home page. Approved: ${rated.length}. Average rating: ${average}.`} error={error} />
       <div className="admin-actions" style={{ marginBottom: "1.2rem" }}>
         <button className="admin-btn admin-btn--accent" onClick={() => open(null)} aria-label="Add a new testimonial">+ Add Testimonial</button>
+        <button className="admin-btn" onClick={copy_link} aria-label="Copy the client feedback form link">Copy Feedback Link</button>
       </div>
 
       {editing !== undefined && (

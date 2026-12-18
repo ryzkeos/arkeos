@@ -261,6 +261,23 @@ export async function dbSubmitInquiry(payload: Record<string, string>) {
   return res;
 }
 
+export async function dbSubmitFeedback(payload: Record<string, string | number>) {
+  const res = await fetch("/api/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let msg = `Request failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (typeof body?.error === "string" && body.error) msg = body.error;
+    } catch {}
+    throw new Error(msg);
+  }
+  return res;
+}
+
 export const dbGetInquiries = (status?: string) =>
   dbGet<Inquiry[]>("inquiries", `select=*&order=created_at.desc${status && status !== "all" ? `&status=eq.${status}` : ""}`);
 export const dbMarkInquiry = (id: string, status: string) => dbUpdate("inquiries", `id=eq.${id}`, { status });

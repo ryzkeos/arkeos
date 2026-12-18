@@ -1,0 +1,8 @@
+.pg-feedback .fb-label { display:block; font-family:var(--font-label); font-size:0.6rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--color-muted); margin-bottom:0.9rem; }
+.pg-feedback .fb-rating { display:flex; gap:0.35rem; flex-wrap:wrap; }
+.pg-feedback .fb-star { display:grid; place-items:center; width:3rem; height:3rem; background:none; border:1px solid var(--color-border); color:var(--color-muted); cursor:none; transition:color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.pg-feedback .fb-star svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round; }
+.pg-feedback .fb-star.is-on { color:var(--color-accent); border-color:var(--color-accent); }
+.pg-feedback .fb-star.is-on svg { fill:currentColor; }
+.pg-feedback .fb-star:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
+@media (hover:none) { .pg-feedback .fb-star { cursor:pointer; } }

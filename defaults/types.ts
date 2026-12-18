@@ -3,7 +3,7 @@ import type { ProcessStep, Project, Service, StatItem, TeamMember, ValueItem } f
 export type LinkCopy = { label: string; href: string };
 export type HeroCopy = { eyebrow: string; lines: string[]; sub: string; ghost: string; cta: LinkCopy | null };
 export type SectionCopy = { label: string; lines: string[]; intro: string; cta: LinkCopy | null };
-export type PageKey = "shared" | "home" | "projects" | "services" | "about" | "contact" | "privacy" | "not_found";
+export type PageKey = "shared" | "home" | "projects" | "services" | "about" | "contact" | "feedback" | "privacy" | "not_found";
 
 export type SharedCopy = {
   brand: { name: string; tagline: string; email: string; response_time: string; founded_year: number };
@@ -103,6 +103,29 @@ export type ContactCopy = {
   errors: { required: string; invalid_email: string; network: string; server: string };
 };
 
+export type FeedbackCopy = {
+  hero: HeroCopy;
+  info: { title: string; body: string };
+  form: {
+    name_label: string;
+    name_placeholder: string;
+    role_label: string;
+    role_placeholder: string;
+    company_label: string;
+    company_placeholder: string;
+    project_label: string;
+    project_placeholder: string;
+    rating_label: string;
+    review_label: string;
+    review_placeholder: string;
+    submit_label: string;
+    sending_label: string;
+    note: string;
+  };
+  success: { title: string; body: string; back_label: string };
+  errors: { required: string; rating: string; network: string; server: string };
+};
+
 export type PrivacyCopy = {
   label: string;
   title: string;
@@ -128,6 +151,7 @@ export type Defaults = {
   services: ServicesCopy;
   about: AboutCopy;
   contact: ContactCopy;
+  feedback: FeedbackCopy;
   privacy: PrivacyCopy;
   not_found: NotFoundCopy;
 };

@@ -2,6 +2,7 @@ import type { PageKey } from "@/defaults";
 import { about_schema } from "./schema/about";
 import { contact_schema } from "./schema/contact";
 import { home_schema } from "./schema/home";
+import { feedback_schema } from "./schema/feedback";
 import { not_found_schema } from "./schema/not_found";
 import { privacy_schema } from "./schema/privacy";
 import { projects_schema } from "./schema/projects";
@@ -28,6 +29,7 @@ export const COPY_SCHEMA: Record<PageKey, CopyField[]> = {
   services: services_schema,
   about: about_schema,
   contact: contact_schema,
+  feedback: feedback_schema,
   privacy: privacy_schema,
   not_found: not_found_schema,
 };
@@ -39,6 +41,7 @@ export const PAGE_LABELS: Record<PageKey, string> = {
   services: "Services",
   about: "About",
   contact: "Contact",
+  feedback: "Feedback",
   privacy: "Privacy",
   not_found: "Page not found",
 };
