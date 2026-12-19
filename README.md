@@ -410,3 +410,10 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Case study pages are added to the sitemap and get their own page title and description.
 - Admin Projects editor has a Case Study group. The page address is filled from the title if left empty. All labels are editable under Website Info, Projects and Shared.
 - The testimonial card is now one shared component. Run db/schema.sql again to apply the changes.
+
+### v1.48 (2026-12-19) Richer Analytics
+
+- Page views now also record the website that sent the visitor (name only, first page of a visit) and a random visit code kept in the browser tab until it closes. No cookies and no personal data. The Privacy page text is updated to match.
+- Case study pages are tracked as projects/[slug].html. Before this they were rejected by the page allow list.
+- Admin Analytics shows a 7, 30 or 90 day range with page views, visits, inquiries, the visit to inquiry rate, a daily views chart, top pages and top sources. Numbers come from one admin only SQL function (analytics_summary) in db/schema.sql.
+- Tracking falls back to the old format if the new columns are not in the database yet, so page views never stop. Run db/schema.sql again to turn on the new data.

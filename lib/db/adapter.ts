@@ -1,4 +1,4 @@
-import type { Inquiry, Project, Service, Session, SiteSettings, Testimonial } from "@/lib/types";
+import type { AnalyticsSummary, Inquiry, Project, Service, Session, SiteSettings, Testimonial } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_DATA_API_URL ?? "";
 const API_KEY = process.env.NEXT_PUBLIC_DATA_API_KEY ?? "";
@@ -53,6 +53,15 @@ export async function dbInsert(table: string, body: unknown, prefer = "return=mi
     body: JSON.stringify(body),
   });
   return check(res);
+}
+
+export async function dbRpc<T = unknown>(fn: string, args: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify(args),
+  });
+  return (await check(res)).json();
 }
 
 export async function dbUpdate(table: string, query: string, body: unknown) {
@@ -238,10 +247,40 @@ export async function dbSaveSetting(key: string, value: string) {
   return dbInsert("site_settings?on_conflict=key", { key, value }, "resolution=merge-duplicates,return=minimal");
 }
 
-export function dbTrackPageView(pathname: string) {
-  const page = pathname === "/" ? "index.html" : `${pathname.replace(/^\//, "")}.html`;
-  dbInsert("analytics", { page, created_at: new Date().toISOString() }).catch(() => {});
+const VISIT_KEY = "arkeos_visit";
+
+function visit_start(): { id: string | null; fresh: boolean } {
+  try {
+    const known = sessionStorage.getItem(VISIT_KEY);
+    if (known) return { id: known, fresh: false };
+    const id = crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+    sessionStorage.setItem(VISIT_KEY, id);
+    return { id, fresh: true };
+  } catch {
+    return { id: null, fresh: false };
+  }
 }
+
+function referrer_host(): string | null {
+  try {
+    if (!document.referrer) return null;
+    const strip = (h: string) => h.replace(/^www\./, "");
+    const host = strip(new URL(document.referrer).hostname);
+    return host && host !== strip(location.hostname) ? host.slice(0, 100) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function dbTrackPageView(pathname: string) {
+  const page = pathname === "/" ? "index.html" : `${pathname.replace(/^\/|\/$/g, "")}.html`;
+  const base = { page, created_at: new Date().toISOString() };
+  const { id, fresh } = visit_start();
+  const rich = { ...base, session: id, ref: fresh ? referrer_host() : null };
+  dbInsert("analytics", rich).catch(() => dbInsert("analytics", base).catch(() => {}));
+}
+
+export const dbAnalyticsSummary = (days: number) => dbRpc<AnalyticsSummary>("analytics_summary", { days });
 
 export async function dbSubmitInquiry(payload: Record<string, string>) {
   const res = await fetch("/api/inquiry", {

@@ -45,6 +45,8 @@ create table if not exists analytics (
   created_at timestamptz not null default now()
 );
 
+alter table analytics add column if not exists ref text;
+alter table analytics add column if not exists session text;
 alter table projects add column if not exists url text;
 alter table projects add column if not exists slug text;
 alter table projects add column if not exists client text;
@@ -115,7 +117,7 @@ create policy inquiries_auth_delete on inquiries for delete to authenticated usi
 
 drop policy if exists analytics_anon_insert on analytics;
 create policy analytics_anon_insert on analytics for insert to anon with check (
-  page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'feedback.html', 'privacy.html')
+  (page ~ '^(index|projects|services|about|contact|feedback|privacy)\.html$' or page ~ '^projects/[a-z0-9]+(-[a-z0-9]+)*\.html$')
   and created_at between now() - interval '1 day' and now() + interval '1 day'
 );
 drop policy if exists analytics_auth_select on analytics;
@@ -143,7 +145,50 @@ alter table inquiries add constraint inquiries_email_format check (email ~ '^[^\
 alter table analytics drop constraint if exists analytics_page_len;
 alter table analytics add constraint analytics_page_len check (char_length(page) <= 100) not valid;
 alter table analytics drop constraint if exists analytics_page_valid;
-alter table analytics add constraint analytics_page_valid check (page in ('index.html', 'projects.html', 'services.html', 'about.html', 'contact.html', 'feedback.html', 'privacy.html')) not valid;
+alter table analytics add constraint analytics_page_valid check (page ~ '^(index|projects|services|about|contact|feedback|privacy)\.html$' or page ~ '^projects/[a-z0-9]+(-[a-z0-9]+)*\.html$') not valid;
+alter table analytics drop constraint if exists analytics_ref_len;
+alter table analytics add constraint analytics_ref_len check (ref is null or char_length(ref) <= 100) not valid;
+alter table analytics drop constraint if exists analytics_session_len;
+alter table analytics add constraint analytics_session_len check (session is null or char_length(session) <= 40) not valid;
+create index if not exists analytics_created_at_idx on analytics (created_at);
+
+create or replace function public.analytics_summary(days integer default 30)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  since timestamptz := now() - make_interval(days => greatest(1, least(days, 365)));
+  result jsonb;
+begin
+  if not public.is_admin() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  select jsonb_build_object(
+    'views', (select count(*) from analytics where created_at >= since),
+    'visits', (select count(distinct session) from analytics where created_at >= since and session is not null),
+    'inquiries', (select count(*) from inquiries where created_at >= since),
+    'daily', coalesce((
+      select jsonb_agg(jsonb_build_object('day', g.d::date, 'views', coalesce(c.n, 0)) order by g.d)
+      from generate_series(since::date, now()::date, interval '1 day') as g(d)
+      left join (select created_at::date as day, count(*) as n from analytics where created_at >= since group by 1) c on c.day = g.d::date
+    ), '[]'::jsonb),
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object('page', t.page, 'views', t.n))
+      from (select page, count(*) as n from analytics where created_at >= since group by page order by n desc limit 8) t
+    ), '[]'::jsonb),
+    'sources', coalesce((
+      select jsonb_agg(jsonb_build_object('source', t.ref, 'visits', t.n))
+      from (select ref, count(*) as n from analytics where created_at >= since and ref is not null group by ref order by n desc limit 8) t
+    ), '[]'::jsonb)
+  ) into result;
+  return result;
+end;
+$$;
+revoke all on function public.analytics_summary(integer) from public, anon;
+grant execute on function public.analytics_summary(integer) to authenticated;
 
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do update set public = true;
 

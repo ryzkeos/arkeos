@@ -129,3 +129,12 @@ export type SiteSettings = Partial<{
 }>;
 
 export type Session = { access_token: string; [k: string]: unknown };
+
+export type AnalyticsSummary = {
+  views: number;
+  visits: number;
+  inquiries: number;
+  daily: { day: string; views: number }[];
+  pages: { page: string; views: number }[];
+  sources: { source: string; visits: number }[];
+};

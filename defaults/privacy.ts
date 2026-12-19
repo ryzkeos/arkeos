@@ -21,7 +21,7 @@ export const privacy: PrivacyCopy = {
     {
       heading: "Page Views",
       paragraphs: [
-        "When a page is opened, the site records the page path and the time of the visit in an analytics table. This record is not linked to your name or email address.",
+        "When a page is opened, the site records the page path, the time of the visit, and the website you came from (the site name only). It also keeps a random visit code in your browser tab that is erased when you close the tab. This lets the studio count visits instead of single page views. These records are not linked to your name or email address.",
       ],
     },
     {

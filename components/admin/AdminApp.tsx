@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as db from "@/lib/db";
-import { NAV } from "@/lib/data";
 import { DEFAULTS } from "@/defaults";
 import type { Inquiry, InquiryStatus, Project, Service, SiteSettings } from "@/lib/types";
 import { applyAccent } from "@/components/SiteSettings";
@@ -11,12 +10,13 @@ import { use_touch_reorder } from "./use_touch_reorder";
 import { backfill_posters, collect_video_urls } from "./poster_backfill";
 import { delete_media, media_commit, media_discard } from "./media_tx";
 import WebsiteInfoPanel from "./WebsiteInfoPanel";
+import AnalyticsPanel from "./AnalyticsPanel";
 import TestimonialsPanel from "./TestimonialsPanel";
 import InquiryTriage, { INQUIRY_STATUSES } from "./InquiryTriage";
 import CopyEditor from "./copy/CopyEditor";
 import { SETTINGS_COPY_ITEMS } from "./copy/schema/settings";
 import { SLUG_PATTERN } from "@/lib/content";
-import { ColorField, IconBtn, MediaField, PanelHead, SlideText, ToggleField, isHttpUrl, media_slot, msg, slug, upload_media, type PanelProps } from "./shared";
+import { ColorField, IconBtn, MediaField, PanelHead, ToggleField, isHttpUrl, media_slot, msg, slug, upload_media, type PanelProps } from "./shared";
 
 type Section = "inquiries" | "projects" | "services" | "testimonials" | "settings" | "website_info" | "fonts" | "analytics";
 
@@ -192,7 +192,7 @@ export default function AdminApp() {
             {section === "settings" && <Settings toast={showToast} />}
             {section === "website_info" && <WebsiteInfoPanel toast={showToast} />}
             {section === "fonts" && <Fonts toast={showToast} />}
-            {section === "analytics" && <Analytics />}
+            {section === "analytics" && <AnalyticsPanel />}
           </main>
         </div>
       )}
@@ -917,43 +917,3 @@ function Fonts({ toast }: Pick<PanelProps, "toast">) {
   );
 }
 
-function Analytics() {
-  const [v, setV] = useState({ views: "—", top: "—", inqs: "—", unread: "—" });
-
-  useEffect(() => {
-    const put = (key: "views" | "inqs" | "unread") => (n: number) => setV((p) => ({ ...p, [key]: String(n) }));
-    db.dbCount("analytics").then(put("views")).catch(() => {});
-    Promise.all(
-      NAV.map((n) => {
-        const page = n.href === "/" ? "index.html" : `${n.href.replace(/^\//, "")}.html`;
-        return db.dbCount("analytics", `page=eq.${encodeURIComponent(page)}`).then((count) => ({ page: n.label, count }));
-      }),
-    )
-      .then((rows) => {
-        const best = rows.reduce((a, b) => (b.count > a.count ? b : a), { page: "—", count: 0 });
-        if (best.count > 0) setV((p) => ({ ...p, top: best.page }));
-      })
-      .catch(() => {});
-    db.dbCount("inquiries").then(put("inqs")).catch(() => {});
-    db.dbCount("inquiries", "status=eq.unread").then(put("unread")).catch(() => {});
-  }, []);
-
-  return (
-    <div className="admin-panel" id="panel-analytics" style={{ display: "block" }}>
-      <PanelHead title="ANALYTICS" sub="Snapshot of key site metrics from the analytics table." />
-      <div className="analytics-grid" role="list">
-        {[
-          ["Total Page Views", v.views], ["Most Visited Page", v.top], ["Total Inquiries", v.inqs], ["Unread Inquiries", v.unread],
-        ].map(([label, val]) => (
-          <div key={label} className="analytics-card" role="listitem">
-            <p className="analytics-card__label"><SlideText>{label}</SlideText></p>
-            <p className="analytics-card__val"><SlideText>{val}</SlideText></p>
-          </div>
-        ))}
-      </div>
-      <p style={{ fontSize: "0.72rem", color: "var(--color-muted)", lineHeight: 1.7 }}>
-        Page views are logged automatically from every public page into the <code>analytics</code> table.
-      </p>
-    </div>
-  );
-}
