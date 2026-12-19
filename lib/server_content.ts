@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { dbLoadSiteSettings } from "@/lib/db";
 import { fetch_projects, fetch_services, fetch_testimonials, parse_settings } from "./content";
 import type { ContentSeed } from "./content_seed";
-import type { SiteSettings } from "./types";
+import type { Project, SiteSettings } from "./types";
 
 export const CONTENT_REVALIDATE = 60;
 
@@ -24,6 +24,11 @@ const or_undefined = async <T>(run: () => Promise<T>): Promise<T | undefined> =>
 export async function load_settings(): Promise<SiteSettings> {
   const raw = await or_undefined(cached_settings);
   return parse_settings(raw) ?? {};
+}
+
+export async function load_projects(): Promise<Project[]> {
+  const rows: Project[] | undefined = await or_undefined(cached_projects);
+  return rows ?? [];
 }
 
 export async function load_seed(): Promise<ContentSeed> {

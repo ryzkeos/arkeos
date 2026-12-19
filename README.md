@@ -402,3 +402,11 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Added a GitHub Actions workflow (.github/workflows/checks.yml) that runs the type check and a production build on every push and pull request to develop and main.
 - Added the typecheck script to package.json.
 - README now has Installation and Usage sections.
+
+### v1.47 (2026-12-19) Case Study Pages
+
+- Projects can now have their own page at /projects/[slug] with client, year, challenge, solution and a list of results (db/schema.sql adds the columns). A project only gets a page when it has a page address and at least one case study field.
+- Cards, the featured carousel and the list view show a Case Study button for those projects. The page reuses the shared hero, section headers, media, tags, buttons and call to action, and shows approved reviews linked to the same project name.
+- Case study pages are added to the sitemap and get their own page title and description.
+- Admin Projects editor has a Case Study group. The page address is filled from the title if left empty. All labels are editable under Website Info, Projects and Shared.
+- The testimonial card is now one shared component. Run db/schema.sql again to apply the changes.

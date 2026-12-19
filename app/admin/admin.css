@@ -1150,3 +1150,5 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
   .admin-actions--full > .admin-btn,
   .copy-save .admin-btn { flex: 0 0 auto; width: min(100%, 20rem); min-height: 2.75rem; white-space: normal; text-align: center; line-height: 1.4; }
 }
+
+.admin-hint { margin: 0.4rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--color-muted); }

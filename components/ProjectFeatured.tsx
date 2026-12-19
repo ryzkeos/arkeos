@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties, t
 import type { Project } from "@/lib/types";
 import { safeUrl } from "@/lib/gsap";
 import { useCopy } from "@/lib/use_copy";
+import CaseStudyLink from "./CaseStudyLink";
 import ProjectMedia from "./ProjectMedia";
 
 const SWIPE_PX = 50;
@@ -103,6 +104,7 @@ export default function ProjectFeatured({ projects, label }: Props) {
                     {p.description && <p className="feat__desc" data-lenis-prevent>{p.description}</p>}
                     <div className="feat__foot">
                       {(p.tags ?? []).map((t) => <span key={t} className="tag">{t}</span>)}
+                      <CaseStudyLink project={p} className="btn btn--visible feat__cta" />
                       {link && (
                         <a
                           href={link}

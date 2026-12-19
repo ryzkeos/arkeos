@@ -4,6 +4,7 @@ import type { Project } from "@/lib/types";
 import { safeUrl } from "@/lib/gsap";
 import { useCopy } from "@/lib/use_copy";
 import { use_card_peek } from "@/hooks/use_card_peek";
+import CaseStudyLink from "./CaseStudyLink";
 import ProjectMedia from "./ProjectMedia";
 
 export type CardLayout = { c: number; r: number; ct: number; rt: number; rm: number };
@@ -51,6 +52,7 @@ export default function ProjectCard({ project, index, variant, layout, reveal = 
           <div className="p-card__tags">
             {(project.tags ?? []).map((t) => <span key={t} className="tag">{t}</span>)}
           </div>
+          <CaseStudyLink project={project} className="btn p-card__cta" />
           {link && (
             <a
               href={link}

@@ -32,6 +32,27 @@ function bySortOrder<T extends { sort_order?: number }>(items: T[]): T[] {
     .map((e) => e.item);
 }
 
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function valid_slug(v: unknown): string | null {
+  return typeof v === "string" && v.length <= 80 && SLUG_PATTERN.test(v) ? v : null;
+}
+
+export const has_case_study = (p: Project): boolean =>
+  !!p.slug && !!(p.challenge || p.solution || (p.results && p.results.length > 0));
+
+export const find_project = (list: Project[], slug: string): Project | undefined =>
+  list.find((p) => p.slug === slug && has_case_study(p));
+
+export function title_lines(title: string, max = 3): string[] {
+  const words = title.toUpperCase().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words;
+  const size = Math.ceil(words.length / Math.min(max, words.length));
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i += size) out.push(words.slice(i, i + size).join(" "));
+  return out;
+}
+
 function toProject(v: unknown): Project | null {
   if (!isObj(v)) return null;
   const title = str(v.title);
@@ -47,6 +68,12 @@ function toProject(v: unknown): Project | null {
     visible: v.visible !== false,
     featured: v.featured === true,
     sort_order: typeof v.sort_order === "number" ? v.sort_order : undefined,
+    slug: valid_slug(v.slug),
+    client: strOrNull(v.client),
+    year: strOrNull(v.year),
+    challenge: strOrNull(v.challenge),
+    solution: strOrNull(v.solution),
+    results: typeof v.results === "string" ? v.results.split("\n").map((l) => l.trim()).filter(Boolean) : strList(v.results),
   };
 }
 

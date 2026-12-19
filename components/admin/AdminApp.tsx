@@ -15,6 +15,7 @@ import TestimonialsPanel from "./TestimonialsPanel";
 import InquiryTriage, { INQUIRY_STATUSES } from "./InquiryTriage";
 import CopyEditor from "./copy/CopyEditor";
 import { SETTINGS_COPY_ITEMS } from "./copy/schema/settings";
+import { SLUG_PATTERN } from "@/lib/content";
 import { ColorField, IconBtn, MediaField, PanelHead, SlideText, ToggleField, isHttpUrl, media_slot, msg, slug, upload_media, type PanelProps } from "./shared";
 
 type Section = "inquiries" | "projects" | "services" | "testimonials" | "settings" | "website_info" | "fonts" | "analytics";
@@ -370,11 +371,13 @@ function Inquiries({ toast, ask, onUnread }: PanelProps & { onUnread: (n: number
   );
 }
 
+const BLANK_PROJECT = { title: "", description: "", tags: "", url: "", color: "#FFFFFF", visible: true, featured: false, media: "", slug: "", client: "", year: "", challenge: "", solution: "", results: "" };
+
 function Projects({ toast, ask }: PanelProps) {
   const [list, setList] = useState<Project[] | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<{ id: string | null; hadUrl: boolean } | null>(null);
-  const [f, setF] = useState({ title: "", description: "", tags: "", url: "", color: "#FFFFFF", visible: true, featured: false, media: "" });
+  const [f, setF] = useState(BLANK_PROJECT);
   const [staged, setStaged] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [posters_busy, setPostersBusy] = useState(false);
@@ -392,7 +395,7 @@ function Projects({ toast, ask }: PanelProps) {
     setStaged(null);
     const p = idx === null ? null : list![idx];
     setEditing({ id: p?.id ?? null, hadUrl: !!p?.url });
-    setF({ title: p?.title ?? "", description: p?.description ?? "", tags: (p?.tags ?? []).join(", "), url: p?.url ?? "", color: p?.color || "#FFFFFF", visible: p ? p.visible !== false : true, featured: p?.featured === true, media: p?.media ?? "" });
+    setF({ title: p?.title ?? "", description: p?.description ?? "", tags: (p?.tags ?? []).join(", "), url: p?.url ?? "", color: p?.color || "#FFFFFF", visible: p ? p.visible !== false : true, featured: p?.featured === true, media: p?.media ?? "", slug: p?.slug ?? "", client: p?.client ?? "", year: p?.year ?? "", challenge: p?.challenge ?? "", solution: p?.solution ?? "", results: p && Array.isArray(p.results) ? p.results.join("\n") : "" });
   };
 
   const save = async () => {
@@ -401,7 +404,17 @@ function Projects({ toast, ask }: PanelProps) {
     const url = f.url.trim();
     if (url && !isHttpUrl(url)) return toast("Project link must start with http:// or https://.", true);
     if (f.featured && featured_taken >= FEATURED_LIMIT) return toast(limit_msg, true);
-    const payload: Partial<Project> = { title: f.title.trim(), description: f.description.trim(), tags: splitTags(f.tags), color: f.color, visible: f.visible, featured: f.featured, media: f.media.trim() || null };
+    const results = f.results.split("\n").map((l) => l.trim()).filter(Boolean);
+    const challenge = f.challenge.trim();
+    const solution = f.solution.trim();
+    const has_case = !!(challenge || solution || results.length);
+    const case_slug = f.slug.trim().toLowerCase() || (has_case ? slug(f.title) : "");
+    if (case_slug && !SLUG_PATTERN.test(case_slug)) return toast("Page address can only use lowercase letters, numbers and single dashes.", true);
+    if (results.length > 10) return toast("Use at most 10 result lines.", true);
+    const payload: Partial<Project> = {
+      title: f.title.trim(), description: f.description.trim(), tags: splitTags(f.tags), color: f.color, visible: f.visible, featured: f.featured, media: f.media.trim() || null,
+      slug: case_slug || null, client: f.client.trim() || null, year: f.year.trim() || null, challenge: challenge || null, solution: solution || null, results,
+    };
     if (url) payload.url = url;
     else if (editing?.hadUrl) payload.url = null;
     if (!editing?.id) payload.sort_order = list?.length ?? 0;
@@ -488,6 +501,34 @@ function Projects({ toast, ask }: PanelProps) {
           <div className="form-group admin-form-full">
             <label htmlFor="pf-url">Project Link (optional)</label>
             <input type="url" id="pf-url" placeholder="https://" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
+          </div>
+          <div className="form-group admin-form-full">
+            <p className="form-title">CASE STUDY (OPTIONAL)</p>
+            <p className="admin-hint">Fill in the challenge, solution or results to give this project its own page. Leave them empty for a normal card.</p>
+          </div>
+          <div className="form-group">
+            <label htmlFor="pf-slug">Page Address</label>
+            <input type="text" id="pf-slug" placeholder={slug(f.title) || "my-project"} maxLength={80} value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label htmlFor="pf-client">Client (optional)</label>
+            <input type="text" id="pf-client" maxLength={100} value={f.client} onChange={(e) => setF({ ...f, client: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label htmlFor="pf-year">Year (optional)</label>
+            <input type="text" id="pf-year" maxLength={20} value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })} />
+          </div>
+          <div className="form-group admin-form-full">
+            <label htmlFor="pf-challenge">The Challenge</label>
+            <textarea id="pf-challenge" maxLength={2000} value={f.challenge} onChange={(e) => setF({ ...f, challenge: e.target.value })} />
+          </div>
+          <div className="form-group admin-form-full">
+            <label htmlFor="pf-solution">The Solution</label>
+            <textarea id="pf-solution" maxLength={2000} value={f.solution} onChange={(e) => setF({ ...f, solution: e.target.value })} />
+          </div>
+          <div className="form-group admin-form-full">
+            <label htmlFor="pf-results">Results (one per line, up to 10)</label>
+            <textarea id="pf-results" maxLength={1500} value={f.results} onChange={(e) => setF({ ...f, results: e.target.value })} />
           </div>
           <ColorField id="pf-color" label="Accent Color" value={f.color} onChange={(v) => setF((x) => ({ ...x, color: v }))} />
           <ToggleField id="pf-featured" label="Featured" checked={f.featured} onChange={(v) => { if (v && featured_taken >= FEATURED_LIMIT) return toast(limit_msg, true); setF((x) => ({ ...x, featured: v })); }} />

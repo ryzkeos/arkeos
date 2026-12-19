@@ -11,6 +11,12 @@ export type Project = {
   visible: boolean;
   featured?: boolean;
   sort_order?: number;
+  slug?: string | null;
+  client?: string | null;
+  year?: string | null;
+  challenge?: string | null;
+  solution?: string | null;
+  results?: string[];
 };
 
 export type Service = {

@@ -15,6 +15,7 @@ export const shared_schema: CopyField[] = [
   { path: "buttons.view_all_services", label: "Button, all services", type: "text", max: 40 },
   { path: "buttons.view_project", label: "Button, view project", type: "text", max: 40 },
   { path: "buttons.view_project_short", label: "Button, view project (short)", type: "text", max: 20 },
+  { path: "buttons.view_case_study", label: "Button, case study link", type: "text", max: 30 },
   { path: "buttons.back_home", label: "Button, back to home", type: "text", max: 40 },
   { path: "hero.deco", label: "Hero corner word (max 12 characters)", type: "text", max: 12 },
   { path: "hero.hover_word", label: "Hero corner word on hover", type: "text", max: 12 },

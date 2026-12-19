@@ -25,6 +25,7 @@ export type SharedCopy = {
     view_all_services: string;
     view_project: string;
     view_project_short: string;
+    view_case_study: string;
     back_home: string;
   };
   preloader: { statuses: string[] };
@@ -47,6 +48,19 @@ export type ProjectsCopy = {
   featured: { label: string };
   more: SectionCopy;
   controls: { view_label: string; cards: string; list: string; previous: string; next: string; go_to: string; load_more: string; showing: string };
+  case: {
+    eyebrow: string;
+    ghost: string;
+    client_label: string;
+    year_label: string;
+    stack_label: string;
+    visit_label: string;
+    back_label: string;
+    challenge: SectionCopy;
+    solution: SectionCopy;
+    results: SectionCopy;
+    review: SectionCopy;
+  };
   empty_text: string;
   projects: Project[];
 };

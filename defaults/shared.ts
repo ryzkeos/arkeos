@@ -24,6 +24,7 @@ export const shared: SharedCopy = {
     view_all_services: "View All Services",
     view_project: "View Project",
     view_project_short: "View",
+    view_case_study: "Case Study",
     back_home: "Back to Home",
   },
   preloader: { statuses: ["Loading", "Preparing", "Almost Ready", "Welcome"] },

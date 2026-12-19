@@ -46,6 +46,22 @@ create table if not exists analytics (
 );
 
 alter table projects add column if not exists url text;
+alter table projects add column if not exists slug text;
+alter table projects add column if not exists client text;
+alter table projects add column if not exists year text;
+alter table projects add column if not exists challenge text;
+alter table projects add column if not exists solution text;
+alter table projects add column if not exists results text[];
+create unique index if not exists projects_slug_key on projects (slug) where slug is not null;
+alter table projects drop constraint if exists projects_case_valid;
+alter table projects add constraint projects_case_valid check (
+  (slug is null or (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 80))
+  and (client is null or char_length(client) <= 100)
+  and (year is null or char_length(year) <= 20)
+  and (challenge is null or char_length(challenge) <= 2000)
+  and (solution is null or char_length(solution) <= 2000)
+  and (results is null or (cardinality(results) <= 10 and char_length(array_to_string(results, E'\n')) <= 1500))
+) not valid;
 alter table services add column if not exists price text;
 alter table inquiries add column if not exists notes text;
 

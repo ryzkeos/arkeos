@@ -1,8 +1,10 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import type { Project } from "@/lib/types";
+import { has_case_study } from "@/lib/content";
 import { safeUrl } from "@/lib/gsap";
 import { useCopy } from "@/lib/use_copy";
+import CaseStudyLink from "./CaseStudyLink";
 import ProjectMedia from "./ProjectMedia";
 
 type Props = { project: Project; index: number };
@@ -30,11 +32,12 @@ export default function ProjectRow({ project, index }: Props) {
       <div className="p-row__main">
         <h3 className="p-row__name">{project.title.toUpperCase()}</h3>
         {project.description && <p className="p-row__desc" data-lenis-prevent>{project.description}</p>}
-        {((project.tags ?? []).length > 0 || link) && (
+        {((project.tags ?? []).length > 0 || link || has_case_study(project)) && (
           <div className="p-row__foot">
             <div className="p-row__tags">
               {(project.tags ?? []).map((t) => <span key={t} className="tag">{t}</span>)}
             </div>
+            <CaseStudyLink project={project} className="btn btn--visible p-row__cta" />
             {link && (
               <a
                 href={link}
