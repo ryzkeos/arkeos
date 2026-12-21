@@ -5,6 +5,8 @@ const API_KEY = process.env.NEXT_PUBLIC_DATA_API_KEY ?? "";
 const STORAGE_URL = process.env.NEXT_PUBLIC_STORAGE_URL || API_URL;
 const STORAGE_BUCKET = process.env.NEXT_PUBLIC_STORAGE_BUCKET || "media";
 const SESSION_KEY = "arkeos_session";
+const NEON = !API_URL;
+const BLOB_URL = (process.env.NEXT_PUBLIC_BLOB_URL ?? "").replace(/\/$/, "");
 
 export const UNAUTHORIZED_EVENT = "arkeos:unauthorized";
 
@@ -41,12 +43,50 @@ async function check(res: Response): Promise<Response> {
   return res;
 }
 
+type Verb = "GET" | "POST" | "PATCH" | "DELETE";
+
+function split_target(table: string, query?: string) {
+  const [name, inline = ""] = table.split("?");
+  return { name, query: [inline, query].filter(Boolean).join("&") };
+}
+
+async function neon_fetch(method: Verb, table: string, query: string, body?: unknown, prefer?: string): Promise<Response> {
+  if (typeof window === "undefined") {
+    const rest = await import("@/lib/server/rest");
+    try {
+      const out = await rest.handle({ scope: "server", method, table, query, body, prefer });
+      return new Response(out.data === null ? null : JSON.stringify(out.data), { status: out.status });
+    } catch (e) {
+      if (e instanceof rest.RestError) return new Response(JSON.stringify({ message: e.message }), { status: e.status });
+      throw e;
+    }
+  }
+  return fetch(`/api/db/${table}${query ? `?${query}` : ""}`, {
+    method,
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(prefer ? { Prefer: prefer } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function post_json(path: string, body: unknown): Promise<Response> {
+  return fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
 export async function dbGet<T = unknown>(table: string, query?: string): Promise<T> {
+  if (NEON) {
+    const t = split_target(table, query);
+    return (await check(await neon_fetch("GET", t.name, t.query))).json();
+  }
   const res = await fetch(`${API_URL}/rest/v1/${table}${query ? `?${query}` : ""}`, { headers: headers() });
   return (await check(res)).json();
 }
 
 export async function dbInsert(table: string, body: unknown, prefer = "return=minimal") {
+  if (NEON) {
+    const t = split_target(table);
+    return check(await neon_fetch("POST", t.name, t.query, body, prefer));
+  }
   const res = await fetch(`${API_URL}/rest/v1/${table}`, {
     method: "POST",
     headers: headers({ Prefer: prefer }),
@@ -56,6 +96,7 @@ export async function dbInsert(table: string, body: unknown, prefer = "return=mi
 }
 
 export async function dbRpc<T = unknown>(fn: string, args: unknown): Promise<T> {
+  if (NEON) return (await check(await post_json(`/api/db/rpc/${fn}`, args))).json();
   const res = await fetch(`${API_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: headers(),
@@ -65,6 +106,10 @@ export async function dbRpc<T = unknown>(fn: string, args: unknown): Promise<T> 
 }
 
 export async function dbUpdate(table: string, query: string, body: unknown) {
+  if (NEON) {
+    const t = split_target(table, query);
+    return check(await neon_fetch("PATCH", t.name, t.query, body));
+  }
   const res = await fetch(`${API_URL}/rest/v1/${table}?${query}`, {
     method: "PATCH",
     headers: headers({ Prefer: "return=minimal" }),
@@ -74,6 +119,10 @@ export async function dbUpdate(table: string, query: string, body: unknown) {
 }
 
 export async function dbDelete(table: string, query: string) {
+  if (NEON) {
+    const t = split_target(table, query);
+    return check(await neon_fetch("DELETE", t.name, t.query));
+  }
   const res = await fetch(`${API_URL}/rest/v1/${table}?${query}`, {
     method: "DELETE",
     headers: headers({ Prefer: "return=minimal" }),
@@ -82,6 +131,11 @@ export async function dbDelete(table: string, query: string) {
 }
 
 export async function dbCount(table: string, query?: string): Promise<number> {
+  if (NEON) {
+    const t = split_target(table, query);
+    const body = (await (await check(await neon_fetch("GET", t.name, [t.query, "__count=1"].filter(Boolean).join("&")))).json()) as { count?: number };
+    return Number.isFinite(body?.count) ? Number(body.count) : 0;
+  }
   const res = await fetch(`${API_URL}/rest/v1/${table}${query ? `?${query}` : ""}`, {
     method: "HEAD",
     headers: headers({ Prefer: "count=exact" }),
@@ -92,6 +146,16 @@ export async function dbCount(table: string, query?: string): Promise<number> {
 }
 
 export async function dbSignIn(email: string, password: string) {
+  if (NEON) {
+    const res = await post_json("/api/admin/login", { email, password });
+    if (res.ok) return { access_token: "cookie" };
+    let message = "Invalid credentials.";
+    try {
+      const body = await res.json();
+      if (typeof body?.message === "string" && body.message) message = body.message;
+    } catch {}
+    return { error: "login_failed", error_description: message };
+  }
   const res = await fetch(`${API_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: API_KEY },
@@ -102,6 +166,14 @@ export async function dbSignIn(email: string, password: string) {
 
 export async function dbSignOut() {
   if (!session) return;
+  if (NEON) {
+    try {
+      await post_json("/api/admin/logout", {});
+    } finally {
+      drop_session();
+    }
+    return;
+  }
   try {
     await fetch(`${API_URL}/auth/v1/logout`, {
       method: "POST",
@@ -118,6 +190,7 @@ export function dbSetSession(s: Session) {
 }
 
 export function dbSessionRole(): string {
+  if (NEON) return session ? "admin" : "";
   try {
     const part = session?.access_token.split(".")[1];
     if (!part) return "";
@@ -139,6 +212,18 @@ export function dbRestoreSession(): Session | null {
 
 export async function dbValidateSession(): Promise<boolean> {
   if (!session?.access_token) return false;
+  if (NEON) {
+    try {
+      const res = await fetch("/api/admin/session", { credentials: "same-origin", cache: "no-store" });
+      if (res.status === 401 || res.status === 403) {
+        drop_session();
+        return false;
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  }
   try {
     const res = await fetch(`${API_URL}/auth/v1/user`, { headers: { Authorization: `Bearer ${session.access_token}`, apikey: API_KEY } });
     if (res.status === 401 || res.status === 403) {
@@ -154,6 +239,22 @@ export async function dbValidateSession(): Promise<boolean> {
 export const dbIsAuthed = () => !!session?.access_token;
 
 export async function dbUpload(_bucket: string, path: string, file: File) {
+  if (NEON) {
+    const { upload } = await import("@vercel/blob/client");
+    try {
+      await upload(path, file, { access: "public", handleUploadUrl: "/api/media/token", contentType: file.type || undefined, multipart: file.size > 20 * 1024 * 1024 });
+    } catch (e) {
+      if (session) {
+        const alive = await fetch("/api/admin/session", { credentials: "same-origin", cache: "no-store" }).then((r) => r.ok).catch(() => true);
+        if (!alive) {
+          drop_session();
+          if (typeof window !== "undefined") window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+        }
+      }
+      throw e;
+    }
+    return;
+  }
   const token = session?.access_token ?? API_KEY;
   const res = await fetch(`${STORAGE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
     method: "POST",
@@ -164,6 +265,11 @@ export async function dbUpload(_bucket: string, path: string, file: File) {
 }
 
 export async function dbDeleteFile(url: string) {
+  if (NEON) {
+    if (!BLOB_URL || !url.startsWith(`${BLOB_URL}/`)) return;
+    try { await post_json("/api/media/delete", { url }); } catch {}
+    return;
+  }
   const prefix = `${STORAGE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
   if (!url.startsWith(prefix)) return;
   let path = url.slice(prefix.length).split("?")[0];
@@ -210,6 +316,11 @@ const split_slot = (path: string) => {
 };
 
 export async function dbBackupFile(url: string) {
+  if (NEON) {
+    if (!BLOB_URL || !url.startsWith(`${BLOB_URL}/`)) return;
+    try { await post_json("/api/media/backup", { action: "backup", url }); } catch {}
+    return;
+  }
   const path = storage_path(url);
   if (!path || path.startsWith(`${BACKUP_DIR}/`)) return;
   try {
@@ -229,12 +340,22 @@ export async function dbBackupFile(url: string) {
 }
 
 export async function dbFindBackup(folder: string, base: string): Promise<string | null> {
+  if (NEON) {
+    try {
+      const res = await post_json("/api/media/backup", { action: "find", folder, base });
+      if (!res.ok) return null;
+      const body = (await res.json()) as { url?: string | null };
+      return typeof body?.url === "string" ? body.url : null;
+    } catch {
+      return null;
+    }
+  }
   const [name] = await list_backups(folder, base);
   return name ? `${STORAGE_PREFIX}${BACKUP_DIR}/${folder}/${name}` : null;
 }
 
 export const dbPublicUrl = (_bucket: string, path: string) =>
-  `${STORAGE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+  NEON ? `${BLOB_URL}/${path}` : `${STORAGE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
 
 export async function dbLoadSiteSettings(): Promise<SiteSettings> {
   const rows = await dbGet<{ key: string; value: string }[]>("site_settings", "select=key,value");

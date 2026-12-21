@@ -8,7 +8,8 @@ const originOf = (value) => {
 };
 
 const apiOrigin = originOf(process.env.NEXT_PUBLIC_DATA_API_URL);
-const storageOrigin = originOf(process.env.NEXT_PUBLIC_STORAGE_URL) || apiOrigin;
+const blobOrigin = originOf(process.env.NEXT_PUBLIC_BLOB_URL);
+const storageOrigin = originOf(process.env.NEXT_PUBLIC_STORAGE_URL) || blobOrigin || apiOrigin;
 const isProd = process.env.NODE_ENV === "production";
 
 const join = (...parts) => parts.filter(Boolean).join(" ");
@@ -22,7 +23,7 @@ const csp = [
   join("media-src 'self' blob:", storageOrigin),
   join("frame-src 'self'", storageOrigin),
   join("font-src 'self' data:", storageOrigin),
-  join("connect-src 'self'", apiOrigin, storageOrigin !== apiOrigin && storageOrigin),
+  join("connect-src 'self'", apiOrigin, storageOrigin !== apiOrigin && storageOrigin, blobOrigin && blobOrigin !== storageOrigin && blobOrigin, blobOrigin && "https://*.vercel-storage.com"),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

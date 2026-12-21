@@ -15,9 +15,16 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 ## Installation
 
 1. Install Node.js 22 and run `npm install`.
-2. Copy `.env.example` to `.env.local` and fill in the values.
-3. Run `db/schema.sql` in your database once, and again after each update that mentions it.
+2. Create a free Neon database and run `db/schema_neon.sql` in it once, and again after each update that mentions it. (`db/schema.sql` is only for the older Supabase setup.)
+3. Copy `.env.example` to `.env.local` and fill in the values:
+   - `DATABASE_URL`: the Neon connection string.
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH`: the owner login. Make the hash with `npm run hash-password -- "your long password"`.
+   - `SESSION_SECRET`: 32 or more random characters (`openssl rand -hex 32`).
+   - `BLOB_READ_WRITE_TOKEN` and `NEXT_PUBLIC_BLOB_URL`: from a Vercel Blob store connected to the project.
 4. Start with `npm run dev`, or `npm run build` then `npm start`.
+5. Moving from Supabase: copy the data with `pg_dump --data-only` and `psql`, then run `npm run migrate-media -- --from <old media url prefix>` to copy the files and rewrite their links. Details are in the v1.49 notes below.
+
+If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supabase setup. Leave it empty to use Neon.
 
 ## Usage
 
@@ -32,7 +39,7 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Published: October 5, 2026
 - Design inspiration: Pinterest. Credits to the Original Creators of Some Pins.
 - Fonts: Zentry, Robert, General Sans
-- Built with: Next.js, React, GSAP, Lenis, Upstash Redis
+- Built with: Next.js, React, GSAP, Lenis, Neon, Vercel Blob, Upstash Redis
 
 ## Version history
 
@@ -417,3 +424,13 @@ Pages: Home, Projects, Services, About, Contact and Privacy.
 - Case study pages are tracked as projects/[slug].html. Before this they were rejected by the page allow list.
 - Admin Analytics shows a 7, 30 or 90 day range with page views, visits, inquiries, the visit to inquiry rate, a daily views chart, top pages and top sources. Numbers come from one admin only SQL function (analytics_summary) in db/schema.sql.
 - Tracking falls back to the old format if the new columns are not in the database yet, so page views never stop. Run db/schema.sql again to turn on the new data.
+
+### v1.49 (2026-12-22) Neon, Blob And Owner Login
+
+- The site now runs on Neon (database), Vercel Blob (media) and an owner login, so it no longer needs Supabase. Set `NEXT_PUBLIC_DATA_API_URL` to keep the old Supabase mode; leave it empty to use Neon. Both modes work from the same code.
+- New `db/schema_neon.sql`: the same tables, limits and the analytics function, without Supabase login or storage parts.
+- Data now goes through a small server API (`/api/db`). Only the known tables and columns are allowed, all values are sent as parameters, visitors can only read public rows and add page views, and every other change needs the owner session. Inquiries and feedback still go through their own protected routes.
+- Owner login: `ADMIN_EMAIL` and a hashed password in the environment (`npm run hash-password -- "password"`). Login sets a signed, HTTP only, same site cookie for 12 hours, is rate limited, and every change checks the request origin. The admin login screen is unchanged.
+- Media uploads go straight from the browser to Vercel Blob, so large videos are not blocked by the server size limit. Backups, restore, delete and video posters keep working.
+- Moving from Supabase: run `pg_dump --data-only` with the six tables (site_settings, projects, services, inquiries, analytics, testimonials) and load the result into Neon with `psql`, then `select setval(pg_get_serial_sequence('analytics','id'), coalesce(max(id),1)) from analytics;`. After that run `npm run migrate-media -- --from <old media url prefix>` (add `--dry` first to preview) to copy files to Blob and rewrite the links.
+- CI now uses `npm install` so the lock file refreshes with the new packages. Run `npm install` once and commit `package-lock.json`.
