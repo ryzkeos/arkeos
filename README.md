@@ -438,3 +438,7 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 ### v1.50 (2026-12-22) Blob Upload Fix
 
 - Fixed uploads to Blob not working in admin. The page security rules blocked the upload request to vercel.com, and the upload token only allowed some file types, which rejected .html and font files. Both are fixed. Redeploy and try again.
+
+### v1.51 (2026-12-24) Button Background Fix
+
+- The Load More button on Projects showed a white background because it is a real button and the shared button style had no background. The shared style now sets a transparent background, so every button, link or form button, looks the same.
