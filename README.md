@@ -442,3 +442,8 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 ### v1.51 (2026-12-24) Button Background Fix
 
 - The Load More button on Projects showed a white background because it is a real button and the shared button style had no background. The shared style now sets a transparent background, so every button, link or form button, looks the same.
+
+### v1.52 (2026-12-22) Animated Media Fit
+
+- Animated HTML and SVG media (project cards, the featured carousel, list thumbnails and the call to action) now fills its frame the same way videos and images do. Before, the page was laid out at whatever size the frame happened to be, so small animations floated in the middle and overlapped text. Now it is laid out at a fixed 1280 by 720 size and scaled to cover the frame, then cropped at the edges.
+- Tip: design HTML animations on a 16:9 canvas and keep the important part near the center, because the edges are cropped on narrower frames.
