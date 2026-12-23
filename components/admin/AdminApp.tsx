@@ -800,6 +800,16 @@ function Settings({ toast }: Pick<PanelProps, "toast">) {
     } catch { toast("Failed to save some settings.", true); }
   };
 
+  const save_hero_video = async (url: string) => {
+    try {
+      await db.dbSaveSetting("hero_video", url);
+      media_commit("settings", [url]);
+      toast("Hero background video saved.");
+    } catch (e) {
+      toast(msg(e, "Failed to save hero background video."), true);
+    }
+  };
+
   return (
     <div className="admin-panel" id="panel-settings" style={{ display: "block" }}>
       <PanelHead title="SITE SETTINGS" sub="Edit global site content. Changes reflect live. Counters shown on Home and About are edited once, here." error={error} />
@@ -810,7 +820,7 @@ function Settings({ toast }: Pick<PanelProps, "toast">) {
           <ColorField id="set-accent" label="Global Accent Color" value={accent} onChange={setAccent} wide />
         </div>
         <div className="admin-form-grid">
-          <MediaField label="Hero Background Video" accept="video/mp4,video/webm" folder="hero" scope="settings" file_name="hero-background" value={video} onChange={setVideo} toast={toast} placeholder="Or Paste Video URL" />
+          <MediaField label="Hero Background Video" accept="video/mp4,video/webm" folder="hero" scope="settings" file_name="hero-background" value={video} onChange={setVideo} on_uploaded={save_hero_video} toast={toast} placeholder="Or Paste Video URL" />
         </div>
         <p className="panel-sub">Empty video shows pure black.</p>
       </div>

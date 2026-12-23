@@ -152,6 +152,7 @@ export function MediaField({
   scope,
   value,
   onChange,
+  on_uploaded,
   toast,
   placeholder,
   hide_url,
@@ -169,6 +170,7 @@ export function MediaField({
   scope: string;
   value: string;
   onChange: (v: string) => void;
+  on_uploaded?: (value: string) => void | Promise<void>;
   toast: PanelProps["toast"];
   placeholder?: string;
   hide_url?: boolean;
@@ -225,7 +227,8 @@ export function MediaField({
       setPicked(null);
       reset_input();
       setBackupTick((n) => n + 1);
-      toast(report ? `File uploaded. ${report}` : "File uploaded.");
+      if (on_uploaded) await on_uploaded(next);
+      else toast(report ? `File uploaded. ${report}` : "File uploaded.");
     } catch (e) {
       setFailed(true);
       toast(msg(e, "Upload Failed."), true);

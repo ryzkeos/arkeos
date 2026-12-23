@@ -1,6 +1,6 @@
 "use client";
 import "./copy_editor.css";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { DEFAULTS, type PageKey } from "@/defaults";
 import * as db from "@/lib/db";
 import { COPY_SETTING_KEY } from "@/lib/copy";
@@ -184,6 +184,7 @@ type Props = {
 
 export default function CopyEditor({ items, toast, title, sub, saved_label, save_label = "Save" }: Props) {
   const [vals, setVals] = useState<Record<string, Val> | null>(null);
+  const vals_ref = useRef<Record<string, Val> | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -192,6 +193,7 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
 
   useEffect(() => {
     let live = true;
+    vals_ref.current = null;
     setVals(null);
     setError("");
     db.dbLoadSiteSettings()
@@ -201,12 +203,14 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
         for (const it of items) {
           if (!stored[it.page]) stored[it.page] = parse_stored(s[COPY_SETTING_KEY[it.page]]);
         }
-        setVals(Object.fromEntries(items.map((it) => {
+        const next = Object.fromEntries(items.map((it) => {
           const saved = get_path(stored[it.page], it.field.path);
           const is_list = it.field.type === "list" || it.field.type === "links";
           const raw = is_list && !(Array.isArray(saved) && saved.length) ? get_path(DEFAULTS[it.page], it.field.path) : saved;
           return [key_of(it), to_val(it.field, raw)];
-        })));
+        }));
+        vals_ref.current = next;
+        setVals(next);
       })
       .catch((e) => {
         if (live) setError(msg(e, "Failed to load saved text."));
@@ -216,13 +220,18 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
     };
   }, [items, attempt]);
 
-  const set = (it: CopyItem, v: Val) => setVals((cur) => (cur ? { ...cur, [key_of(it)]: v } : cur));
+  const set = (it: CopyItem, v: Val) => {
+    const cur = vals_ref.current;
+    if (!cur) return;
+    const next = { ...cur, [key_of(it)]: v };
+    vals_ref.current = next;
+    setVals(next);
+  };
   const id_of = (it: CopyItem, extra = "") => `copy-${it.page}-${it.field.path.replace(/\./g, "-")}${extra}`;
   const placeholder_of = (it: CopyItem) => (it.field.type === "lines" ? lines_text(get_path(DEFAULTS[it.page], it.field.path)) : as_text(get_path(DEFAULTS[it.page], it.field.path)));
 
-  const save = async () => {
-    if (!vals) return;
-    const missing = photo_missing(items, vals);
+  const persist = async (state: Record<string, Val>) => {
+    const missing = photo_missing(items, state);
     if (missing) {
       toast(missing, true);
       return;
@@ -236,14 +245,14 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
         for (const it of items.filter((x) => x.page === page)) {
           const sample = (get_path(DEFAULTS[page], it.field.path) as unknown[] | undefined)?.[0];
           const is_list = it.field.type === "list" || it.field.type === "links";
-          const v = is_list && is_default(it, vals[key_of(it)]) ? undefined : from_val(it.field, vals[key_of(it)], sample);
+          const v = is_list && is_default(it, state[key_of(it)]) ? undefined : from_val(it.field, state[key_of(it)], sample);
           if (v !== undefined) set_path(out, it.field.path, v);
           else unset_path(out, it.field.path);
         }
         await db.dbSaveSetting(COPY_SETTING_KEY[page], Object.keys(out).length ? JSON.stringify(out) : "");
       }
       const kept: string[] = [];
-      Object.values(vals).forEach((v) => {
+      Object.values(state).forEach((v) => {
         if (typeof v === "string") kept.push(v);
         else if (Array.isArray(v)) v.forEach((r) => (typeof r === "string" ? kept.push(r) : Object.values(r).forEach((x) => kept.push(x))));
       });
@@ -254,6 +263,12 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
     } finally {
       setSaving(false);
     }
+  };
+
+  const save = async () => {
+    const current = vals_ref.current;
+    if (!current) return;
+    await persist(current);
   };
 
   const render_list = (it: CopyItem, rows: Val) => {
@@ -336,6 +351,7 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
                     placeholder="https://"
                     toast={toast}
                     onChange={(url) => set(it, list.map((r, j) => (j === i ? { ...r, [sf.path]: url } : r)))}
+                    on_uploaded={save}
                   />
                 )}
               </div>
@@ -402,6 +418,7 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
             toast={toast}
             trailing={reset}
             onChange={(url) => set(it, url)}
+            on_uploaded={save}
           />
         </div>
       );

@@ -27,10 +27,10 @@ function safeFontUrl(raw: unknown): string | null {
   const value = raw.trim();
   if (!value || UNSAFE_URL_CHARS.test(value)) return null;
   try {
-    const base = process.env.NEXT_PUBLIC_STORAGE_URL || process.env.NEXT_PUBLIC_DATA_API_URL || "";
-    const allowed = new URL(base).origin;
+    const bases = [process.env.NEXT_PUBLIC_STORAGE_URL, process.env.NEXT_PUBLIC_DATA_API_URL, process.env.NEXT_PUBLIC_BLOB_URL];
+    const allowed = new Set(bases.filter((b): b is string => !!b).map((b) => new URL(b).origin));
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.origin !== allowed) return null;
+    if (url.protocol !== "https:" || !allowed.has(url.origin)) return null;
     if (UNSAFE_URL_CHARS.test(url.href)) return null;
     return url.href;
   } catch {
