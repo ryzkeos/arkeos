@@ -434,3 +434,7 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 - Media uploads go straight from the browser to Vercel Blob, so large videos are not blocked by the server size limit. Backups, restore, delete and video posters keep working.
 - Moving from Supabase: run `pg_dump --data-only` with the six tables (site_settings, projects, services, inquiries, analytics, testimonials) and load the result into Neon with `psql`, then `select setval(pg_get_serial_sequence('analytics','id'), coalesce(max(id),1)) from analytics;`. After that run `npm run migrate-media -- --from <old media url prefix>` (add `--dry` first to preview) to copy files to Blob and rewrite the links.
 - CI now uses `npm install` so the lock file refreshes with the new packages. Run `npm install` once and commit `package-lock.json`.
+
+### v1.50 (2026-12-22) Blob Upload Fix
+
+- Fixed uploads to Blob not working in admin. The page security rules blocked the upload request to vercel.com, and the upload token only allowed some file types, which rejected .html and font files. Both are fixed. Redeploy and try again.

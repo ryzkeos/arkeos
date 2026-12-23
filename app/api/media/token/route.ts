@@ -8,7 +8,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 500 * 1024 * 1024;
-const TYPES = ["image/*", "video/*", "audio/*", "application/pdf", "application/octet-stream"];
 
 export async function POST(req: Request) {
   let body: HandleUploadBody;
@@ -25,7 +24,6 @@ export async function POST(req: Request) {
         if (!same_origin(req) || !is_admin(req)) throw new Error("Unauthorized.");
         if (!PATH_RE.test(pathname) || pathname.includes("..") || pathname.startsWith("backups/")) throw new Error("Invalid path.");
         return {
-          allowedContentTypes: TYPES,
           maximumSizeInBytes: MAX_BYTES,
           addRandomSuffix: false,
           allowOverwrite: true,

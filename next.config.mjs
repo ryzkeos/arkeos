@@ -23,7 +23,7 @@ const csp = [
   join("media-src 'self' blob:", storageOrigin),
   join("frame-src 'self'", storageOrigin),
   join("font-src 'self' data:", storageOrigin),
-  join("connect-src 'self'", apiOrigin, storageOrigin !== apiOrigin && storageOrigin, blobOrigin && blobOrigin !== storageOrigin && blobOrigin, blobOrigin && "https://*.vercel-storage.com"),
+  join("connect-src 'self'", apiOrigin, storageOrigin !== apiOrigin && storageOrigin, blobOrigin && blobOrigin !== storageOrigin && blobOrigin, blobOrigin && "https://vercel.com", blobOrigin && "https://*.vercel-storage.com"),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
