@@ -467,3 +467,7 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 ### v1.56 (2026-12-24) Admin Redesign Removed
 
 - Removed the v1.55 admin redesign. The admin looks as it did in v1.54.
+
+### v1.57 (2026-12-24) Admin Fonts Fix
+
+- The admin now loads the same fonts as the public site. Before, it asked for fonts that were never loaded and showed plain system text.
