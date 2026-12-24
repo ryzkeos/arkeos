@@ -458,3 +458,8 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 ### v1.54 (2026-12-24) Admin List Header
 
 - The Default or Custom tag now sits beside the list name. Add Row and Reset have their own row on small screens.
+
+### v1.55 (2026-12-24) Admin Redesign
+
+- The admin now uses the same fonts and style as the public site: large headings, thin line layouts, buttons that fill on hover, and field labels set into the border.
+- The login screen, side menu and mobile menu are redesigned to match. No features or data changed.
