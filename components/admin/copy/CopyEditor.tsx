@@ -291,11 +291,11 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
     );
     const list_title = (n: number, actions: React.ReactNode) => (
       <div className="copy-list__head">
-        <span className="copy-list__title" id={title_id}>{label}</span>
-        <span className="copy-list__side">
+        <span className="copy-list__name">
+          <span className="copy-list__title" id={title_id}>{label}</span>
           <span className={`copy-list__badge${at_default ? "" : " copy-list__badge--custom"}`}>{at_default ? "Default" : `Custom, ${n} ${n === 1 ? "row" : "rows"}`}</span>
-          {actions}
         </span>
+        {actions}
       </div>
     );
     if (!fields_of) {

@@ -1175,8 +1175,6 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
   .inquiry-bar > .admin-btn,
   .inquiry-bar > .admin-actions { flex: 1 1 0; }
   .copy-save .admin-btn { flex: 1 0 100%; min-height: 2.75rem; }
-  .copy-list__side { width: 100%; }
-  .copy-list__side .copy-list__actions { width: auto; flex: 1 1 12rem; }
   .admin-actions > :focus-visible,
   .admin-filters > :focus-visible { outline-offset: -4px; }
   .admin-btn--accent:focus-visible,
