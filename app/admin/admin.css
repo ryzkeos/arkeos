@@ -1,4 +1,7 @@
-
+@font-face { font-family: 'Zentry'; src: url('/assets/fonts/zentry-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Robert'; src: url('/assets/fonts/robert-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Robert'; src: url('/assets/fonts/robert-medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'General Sans'; src: url('/assets/fonts/general.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
 :root {
   --color-bg:      #000000;
   --color-text:    #F5F5F5;
@@ -7,9 +10,9 @@
   --color-border:  rgba(245,245,245,0.07);
   --color-surface: rgba(245,245,245,0.03);
   --color-surface2: rgba(245,245,245,0.055);
-  --font-display: 'Bebas Neue', sans-serif;
-  --font-ui:      'DM Sans', sans-serif;
-  --font-label:   'DM Sans', sans-serif;
+  --font-display: 'Zentry', sans-serif;
+  --font-ui:      'Robert', sans-serif;
+  --font-label:   'General Sans', sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --color-error: #ff6b6b;
   --color-error-soft: rgba(255,80,80,0.07);
