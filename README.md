@@ -463,3 +463,7 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 
 - The admin now uses the same fonts and style as the public site: large headings, thin line layouts, buttons that fill on hover, and field labels set into the border.
 - The login screen, side menu and mobile menu are redesigned to match. No features or data changed.
+
+### v1.56 (2026-12-24) Admin Redesign Removed
+
+- Removed the v1.55 admin redesign. The admin looks as it did in v1.54.
