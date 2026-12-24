@@ -6,3 +6,13 @@
 .pg-feedback .fb-star.is-on svg { fill:currentColor; }
 .pg-feedback .fb-star:focus-visible { outline:2px solid var(--color-accent); outline-offset:3px; }
 @media (hover:none) { .pg-feedback .fb-star { cursor:pointer; } }
+
+@media (max-width: 768px) {
+  .pg-feedback .form-row { grid-template-columns:minmax(0,1fr); }
+  .pg-feedback .form-field { min-width:0; }
+  .pg-feedback .fb-rating { flex-wrap:nowrap; overflow-x:auto; max-width:100%; padding-block:0.35rem; }
+  .pg-feedback .fb-star { flex:1 0 3rem; width:auto; }
+  .pg-feedback .fb-star:focus-visible { outline-offset:-5px; }
+  .pg-feedback .btn-submit { width:100%; margin-left:0; justify-content:center; }
+  .pg-feedback .form-success .btn { align-self:stretch; justify-content:center; }
+}

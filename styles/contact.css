@@ -7,7 +7,8 @@
 
 .pg-contact .hero--page { --hero-h: 100svh; }
 
-.pg-contact #contact {
+.pg-contact #contact,
+.pg-contact #feedback {
   padding: 7rem 3.5rem 9rem;
 }
 
@@ -307,7 +308,8 @@
 }
 
 @media (max-width: 768px) {
-  .pg-contact #contact { padding: 4rem 1.5rem 6rem; }
+  .pg-contact #contact,
+.pg-contact #feedback { padding: 4rem 1.5rem 6rem; }
   .pg-contact .form-row { grid-template-columns: 1fr; }
 }
 
@@ -316,7 +318,8 @@
 }
 
 @media (max-width: 480px) {
-  .pg-contact #contact { padding: 3rem 1.2rem 5rem; }
+  .pg-contact #contact,
+.pg-contact #feedback { padding: 3rem 1.2rem 5rem; }
   .pg-contact .contact-info__title { font-size: clamp(1.5rem, 8vw, 2.2rem); }
   .pg-contact .form-field { padding: 1.4rem 0 0.4rem; }
 }
