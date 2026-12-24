@@ -19,10 +19,8 @@ export const msg = (e: unknown, fallback: string) => (e instanceof Error && e.me
 export function PanelHead({ title, sub, error }: { title: string; sub: string; error?: string }) {
   return (
     <>
-      <header className="panel-head">
-        <div className="panel-head__title"><h1 className="panel-title">{title}</h1></div>
-        <p className="panel-sub">{sub}</p>
-      </header>
+      <h1 className="panel-title">{title}</h1>
+      <p className="panel-sub">{sub}</p>
       <p className="panel-error" role="alert" style={{ display: error ? "block" : "none" }}>{error}</p>
     </>
   );

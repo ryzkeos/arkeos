@@ -180,7 +180,7 @@ export default function AdminApp() {
           )}
 
           <aside className="admin-sidebar" role="navigation" aria-label="Admin navigation">
-            <div className="sidebar-logo"><LogoMark className="admin-topbar__mark" /><span>ARKEOS</span></div>
+            <div className="sidebar-logo">ARKEOS</div>
             {renderNav(false)}
           </aside>
 
