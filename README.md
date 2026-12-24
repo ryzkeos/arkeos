@@ -454,3 +454,7 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 - On small screens, rows with one button or a group of matching controls (stars, filters, form buttons) now fill the width. Long groups scroll sideways instead of wrapping.
 - Admin text lists no longer show a row number on the left, so fields get the full width.
 - Fixed the menu button icon showing only two lines on some phones.
+
+### v1.54 (2026-12-24) Admin List Header
+
+- The Default or Custom tag now sits beside the list name. Add Row and Reset have their own row on small screens.
