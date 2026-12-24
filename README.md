@@ -447,3 +447,10 @@ If `NEXT_PUBLIC_DATA_API_URL` is filled in, the site keeps using the older Supab
 
 - Animated HTML and SVG media (project cards, the featured carousel, list thumbnails and the call to action) now fills its frame the same way videos and images do. Before, the page was laid out at whatever size the frame happened to be, so small animations floated in the middle and overlapped text. Now it is laid out at a fixed 1280 by 720 size and scaled to cover the frame, then cropped at the edges.
 - Tip: design HTML animations on a 16:9 canvas and keep the important part near the center, because the edges are cropped on narrower frames.
+
+### v1.53 (2026-12-24) Mobile Layout Fix
+
+- The Feedback page now has side and top spacing on every screen size. Before, it had none because the styles only targeted the Contact section.
+- On small screens, rows with one button or a group of matching controls (stars, filters, form buttons) now fill the width. Long groups scroll sideways instead of wrapping.
+- Admin text lists no longer show a row number on the left, so fields get the full width.
+- Fixed the menu button icon showing only two lines on some phones.
