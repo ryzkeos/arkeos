@@ -1032,9 +1032,9 @@ footer {
 }
 .hdr-nav-trigger:hover,
 .hdr-nav-trigger.open { color: var(--color-text); border-color: rgba(245,245,245,0.22); }
-.nav-lines { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 18px; height: 11px; flex-shrink: 0; }
+.nav-lines { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 18px; height: 13px; flex-shrink: 0; }
 .nav-lines span {
-  display: block;
+  flex-shrink: 0; display: block;
   width: 100%;
   height: 1px;
   background: currentColor;
