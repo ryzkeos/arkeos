@@ -1070,8 +1070,7 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
 
 @media (max-width: 600px) {
   .admin-media__actions { width: 100%; margin-left: 0; justify-content: center; padding-top: 0.6rem; border-top: 1px solid var(--color-border); }
-  .admin-media__actions > .admin-icon-btn { flex: 1 1 0; width: auto; max-width: 8rem; }
-  .admin-actions--end { justify-content: flex-end; }
+  .admin-media__actions > .admin-icon-btn { flex: 1 1 0; width: auto; }
 }
 
 .font-slot { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
@@ -1124,11 +1123,6 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
 .admin-actions--full { display: flex; width: 100%; margin-bottom: 2.4rem; }
 .admin-actions--full > .admin-btn { flex: 1 1 100%; width: 100%; justify-content: center; }
 
-@media (max-width: 600px) {
-  .admin-actions--full { justify-content: flex-end; }
-  .admin-actions--full > .admin-btn { flex: 0 0 auto; width: auto; }
-}
-
 .slide-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; }
 .slide-text__inner { display: inline-block; will-change: transform; }
 .slide-text.is-sliding .slide-text__inner { animation: slide_text var(--slide-time, 6s) ease-in-out 0.8s infinite alternate; }
@@ -1143,12 +1137,6 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
 
 @media (max-width: 900px) {
   .analytics-card { padding: 1.6rem 1.1rem; }
-}
-
-@media (max-width: 600px) {
-  .admin-actions--full { justify-content: center; }
-  .admin-actions--full > .admin-btn,
-  .copy-save .admin-btn { flex: 0 0 auto; width: min(100%, 20rem); min-height: 2.75rem; white-space: normal; text-align: center; line-height: 1.4; }
 }
 
 .admin-hint { margin: 0.4rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--color-muted); }
@@ -1169,3 +1157,28 @@ a.inquiry-detail__email:hover { color: var(--color-text); }
 .rank-list__bar { display: block; height: 4px; background: var(--color-border); }
 .rank-list__bar > span { display: block; height: 100%; background: var(--color-accent); }
 .rank-list__val { font-variant-numeric: tabular-nums; color: var(--color-muted); }
+
+@media (max-width: 768px) {
+  .admin-form-grid,
+  .inquiry-triage { grid-template-columns: minmax(0, 1fr); }
+  .form-group { min-width: 0; }
+  .admin-actions,
+  .admin-filters,
+  .rating-pick { display: flex; flex-wrap: nowrap; align-items: stretch; width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+  .admin-actions > .admin-btn,
+  .admin-filters > .filter-btn,
+  .rating-pick__star { flex: 1 0 auto; white-space: nowrap; }
+  .admin-actions > .admin-btn,
+  .admin-filters > .filter-btn { min-height: 2.75rem; }
+  .project-row .admin-actions { width: auto; }
+  .inquiry-bar { flex-wrap: nowrap; align-items: stretch; }
+  .inquiry-bar > .admin-btn,
+  .inquiry-bar > .admin-actions { flex: 1 1 0; }
+  .copy-save .admin-btn { flex: 1 0 100%; min-height: 2.75rem; }
+  .copy-list__side { width: 100%; }
+  .copy-list__side .copy-list__actions { width: auto; flex: 1 1 12rem; }
+  .admin-actions > :focus-visible,
+  .admin-filters > :focus-visible { outline-offset: -4px; }
+  .admin-btn--accent:focus-visible,
+  .filter-btn.active:focus-visible { outline-color: var(--color-bg); }
+}

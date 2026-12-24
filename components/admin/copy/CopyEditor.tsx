@@ -306,7 +306,6 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
           {list.length === 0 && <p className="copy-empty">No rows. Add one, or reset to bring back the default list.</p>}
           {list.map((item, i) => (
             <div className="copy-row copy-row--plain" key={i}>
-              <span className="copy-row__index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <input
                 type="text"
                 aria-label={`${label} ${i + 1}`}
@@ -328,7 +327,6 @@ export default function CopyEditor({ items, toast, title, sub, saved_label, save
         {list.length === 0 && <p className="copy-empty">No rows. Add one, or reset to bring back the default list.</p>}
         {list.map((row, i) => (
           <div className="copy-row" key={i}>
-            <span className="copy-row__index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <div className="copy-row__fields">
             {fields_of.map((sf) => sf.type === "photo" ? (
               <div className="copy-photo" key={sf.path}>

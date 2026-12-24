@@ -11,9 +11,8 @@
 .copy-empty { color:var(--color-muted); font-size:0.78rem; }
 
 .copy-list__actions { padding-top: 0.2rem; justify-content: flex-end; width: 100%; }
-.copy-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:1rem; padding:1rem; border:1px solid var(--color-border); background:var(--color-surface); }
+.copy-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:1rem; padding:1rem; border:1px solid var(--color-border); background:var(--color-surface); }
 .copy-row--plain { align-items:center; }
-.copy-row__index { display:inline-flex; align-items:center; justify-content:center; min-width:2rem; height:var(--control-h); font-family:var(--font-label); font-size:0.6rem; letter-spacing:0.16em; color:var(--color-muted); }
 .copy-row__fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:0.8rem 1rem; min-width:0; }
 .copy-row:not(.copy-row--plain) > .copy-row__actions { align-self:end; }
 .copy-row__actions { display:flex; align-items:center; justify-content:flex-end; gap:0.4rem; height:var(--control-h); }
@@ -22,14 +21,13 @@
 .copy-row .copy-photo { grid-column:1 / -1; }
 .copy-save .admin-btn { flex:1 1 auto; }
 @media (max-width: 600px) {
-  .copy-row { grid-template-columns:auto minmax(0,1fr); }
-  .copy-row__actions { grid-column:2; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:0.5rem; height:auto; }
+  .copy-row { grid-template-columns:minmax(0,1fr); padding:0.75rem; }
+  .copy-list { padding:0.75rem; }
+  .copy-row__actions { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:0.5rem; height:auto; }
   .copy-row__actions > .admin-icon-btn { width:100%; }
 }
 .copy-sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-.copy-row__fields + .copy-row__actions,
-.copy-row__index { align-self:end; }
-.copy-row--plain .copy-row__index,
+.copy-row__fields + .copy-row__actions { align-self:end; }
 .copy-row--plain .copy-row__actions { align-self:center; }
 .copy-list__head { display:flex; align-items:center; justify-content:space-between; gap:0.8rem; flex-wrap:wrap; padding-bottom:0.8rem; border-bottom:1px solid var(--color-border); }
 .copy-list__title { font-family:var(--font-label); font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-accent); }
@@ -39,6 +37,4 @@
 .copy-list__side .copy-list__actions { width:auto; padding-top:0; }
 
 @media (max-width: 600px) {
-  .copy-save { justify-content:center; }
-  .copy-save .admin-btn { flex:0 0 auto; width:min(100%,20rem); }
 }
